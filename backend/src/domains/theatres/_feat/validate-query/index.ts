@@ -1,8 +1,4 @@
 import {
-    type TheatreRequestQuery,
-    TheatreRequestQuerySchema
-} from "@/domains/theatres/_feat/validate-query/TheatreRequestQuerySchema";
-import {
     type TheatreQueryMatchSorts,
     TheatreQueryMatchSortSchema
 } from "@/domains/theatres/_feat/validate-query/TheatreQueryMatchSortSchema";
@@ -20,13 +16,11 @@ import {
 } from "@/domains/theatres/_feat/validate-query/TheatreQuerySortStageSchema";
 
 export {
-    TheatreRequestQuerySchema,
     TheatreQueryMatchSortSchema,
     TheatreQueryMatchFilterSchema,
 }
 
 export type {
-    TheatreRequestQuery,
     TheatreQueryMatchSorts,
     TheatreQueryMatchFilters,
 }
