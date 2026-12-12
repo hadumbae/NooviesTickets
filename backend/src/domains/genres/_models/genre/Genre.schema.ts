@@ -13,7 +13,7 @@ export const GenreSchema = new Schema<GenreSchemaFields>({
         type: String,
         required: [true, "Name is required."],
         unique: [true, "Name must be unique."],
-        minlength: [1, "Must not be an empty string."],
+        minlength: [3, "Must be at least 3 characters."],
         maxlength: [150, "Must be 150 characters or less."],
         trim: true,
     },

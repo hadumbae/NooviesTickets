@@ -10,7 +10,7 @@ const validTasks: SchemaTestTask<typeof GenreNameSchema>[] = [
         values: [
             generateAlphanumericString(10),
             generateAlphanumericString(100),
-            generateAlphanumericString(255),
+            generateAlphanumericString(150),
         ],
     },
 ];
@@ -33,8 +33,8 @@ const invalidTasks: SchemaTestTask<typeof GenreNameSchema>[] = [
         success: false,
         description: "genre names too long",
         values: [
-            generateAlphanumericString(256),
-            generateAlphanumericString(300),
+            generateAlphanumericString(151),
+            generateAlphanumericString(255),
             generateAlphanumericString(500),
         ],
         callback: ({success, error}) => {
@@ -42,7 +42,7 @@ const invalidTasks: SchemaTestTask<typeof GenreNameSchema>[] = [
                 const {issues} = error;
 
                 expect(issues).toHaveLength(1);
-                expect(issues[0].message).toBe("Max. 255 Chars");
+                expect(issues[0].message).toBe("Max. 150 Chars");
             }
         }
     },

@@ -9,7 +9,7 @@ import {StringValueSchema} from "../../../schema/strings/StringValueSchema";
 export const GenreNameSchema = StringValueSchema
     .trim()
     .min(3, "Min. 3 Chars")
-    .max(255, "Max. 255 Chars");
+    .max(150, "Max. 150 Chars");
 
 /** Type inferred from the GenreNameSchema. */
 export type GenreName = z.infer<typeof GenreNameSchema>;

@@ -3,12 +3,12 @@
  */
 
 import {z} from "zod";
-import {BooleanValueSchema, NonEmptyStringSchema} from "@noovies-tickets/common";
+import {BooleanValueSchema, GenreDescriptionSchema, GenreNameSchema} from "@noovies-tickets/common";
 
 /** Validates Genre data for creation or updates. */
 export const GenreInputSchema = z.object({
-    name: NonEmptyStringSchema.max(150, "Must be 150 characters or less."),
-    description: NonEmptyStringSchema.max(1000, "Must be 1000 characters or less."),
+    name: GenreNameSchema,
+    description: GenreDescriptionSchema,
     isFeatured: BooleanValueSchema.optional().default(false),
 });
 
