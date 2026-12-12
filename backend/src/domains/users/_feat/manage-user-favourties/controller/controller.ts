@@ -8,8 +8,10 @@ import type {ControllerAsyncFunc} from "@/shared/_types/controllers/ControllerTy
 import {fetchRequestUserId} from "@/shared/_utils/request/fetchRequestUserId";
 import * as UserFavouriteService from "@/domains/users/_feat/manage-user-favourties/service/service";
 import type {UserFavouriteMovieInput} from "@/domains/users/_validation/submit/UserFavouriteMovieInputSchema";
-import isValidObjectId from "@/shared/_utils/mongoose/isValidObjectId.js";
-import type {UserFavouriteMoviesRouteConfig} from "@/domains/users/_feat/manage-user-favourties/schema";
+import type {
+    FavouriteMovieRouteConfig,
+    UserFavouriteMoviesRouteConfig,
+} from "@/domains/users/_feat/manage-user-favourties/schema";
 
 /** Returns paginated favourites for the current user. */
 export const getFavouriteMovies: ControllerAsyncFunc = async (
@@ -32,10 +34,9 @@ export const getIsFavouriteMovie: ControllerAsyncFunc = async (
     req: Request, res: Response
 ): Promise<Response> => {
     const userID = fetchRequestUserId(req);
-    const {movieID} = req.params;
+    const {movieID} = req.parsedConfig as FavouriteMovieRouteConfig;
 
-    const mID = isValidObjectId(movieID);
-    const isFavRes = await UserFavouriteService.isUserFavouriteMovie({userID, movieID: mID});
+    const isFavRes = await UserFavouriteService.isUserFavouriteMovie({userID, movieID});
 
     return res.status(200).json(isFavRes);
 }

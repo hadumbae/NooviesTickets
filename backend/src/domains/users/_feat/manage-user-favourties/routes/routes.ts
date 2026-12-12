@@ -8,7 +8,10 @@ import asyncHandler from "@/shared/_utils/handlers/asyncHandler.js";
 import * as UserFavouriteController from "@/domains/users/_feat/manage-user-favourties/controller/controller";
 import {validateZodSchema} from "@/shared/_utils/schema/validators/validateZodSchema.js";
 import {validateRequestConfig} from "@/shared/_utils/schema/validators/validateRequestConfig";
-import {UserFavouriteMoviesRouteConfigSchema} from "@/domains/users/_feat/manage-user-favourties/schema";
+import {
+    FavouriteMovieRouteConfigSchema,
+    UserFavouriteMoviesRouteConfigSchema,
+} from "@/domains/users/_feat/manage-user-favourties/schema";
 import {UserFavouriteMovieInputSchema} from "@/domains/users/_validation/submit/UserFavouriteMovieInputSchema";
 
 const router = Router();
@@ -23,7 +26,7 @@ router.get(
 /** Checks favourite status for a movie. */
 router.get(
     "/favourites/check/movie/:movieID",
-    [isAuth],
+    [isAuth, validateRequestConfig({schema: FavouriteMovieRouteConfigSchema})],
     asyncHandler(UserFavouriteController.getIsFavouriteMovie)
 );
 

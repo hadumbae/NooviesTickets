@@ -8,4 +8,3 @@ export * from "./manage-user-unique-code";
 export * from "./query-population";
 export * from "./user-moderation";
 export * from "./validate-query";
-export * from "./validate-submit";

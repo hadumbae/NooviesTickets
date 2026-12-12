@@ -2,7 +2,7 @@
  * @fileoverview Test utility suite for defining and executing Vitest assertions against Zod schemas.
  */
 
-import {input, output, SafeParseReturnType, ZodTypeAny} from "zod";
+import type {input, output, SafeParseReturnType, ZodTypeAny} from "zod";
 import {describe, expect, it} from "vitest";
 
 /** Callback function for performing custom assertions on schema safe-parse results. */

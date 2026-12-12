@@ -1,6 +1,6 @@
 import generateLookupMatchStage from "./generateLookupMatchStage.js";
 import type {LookupMatchStageOptions} from "@/shared/_types/mongoose/LookupMatchStageOptions";
-import {ReferenceFilterPipelineStages} from "@/shared/_types/mongoose-aggregation/ReferenceFilterPipelineStages";
+import type {ReferenceFilterPipelineStages} from "@/shared/_types/mongoose-aggregation/ReferenceFilterPipelineStages";
 
 /**
  * @file generateReferenceFilterPipelineStages.ts

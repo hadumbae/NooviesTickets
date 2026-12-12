@@ -1,7 +1,6 @@
 export * from "./admin-view-data";
 export * from "./aggregation";
 export * from "./client-view-data";
-export * from "./crud";
 export * from "./fetch-movies";
 export * from "./fetch-reviews-by-movie";
 export * from "./manage-image";
