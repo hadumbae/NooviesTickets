@@ -3,7 +3,7 @@
  */
 
 import {Types} from "mongoose";
-import type {UserUniqueCode} from "@/domains/users/_feat/manage-user-unique-code/schemas";
+import type {UserUniqueCode} from "@noovies-tickets/common";
 import type {UserRole, UserStatus} from "@noovies-tickets/common";
 import type {BaseModel} from "@/shared/_types";
 

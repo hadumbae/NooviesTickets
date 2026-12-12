@@ -3,7 +3,7 @@
  */
 
 import {useLocation, useParams} from "react-router-dom";
-import {UserUniqueCode, UserUniqueCodeSchema} from "@/domains/users/_schema/fields/UserUniqueCodeSchema.ts";
+import {UserUniqueCode, UserUniqueCodeSchema} from "@noovies-tickets/common";
 import {buildContext} from "@/shared/_feat/logger-builders/buildLoggerContext.ts";
 import {RouteError} from "@/shared/_err/RouteError.ts";
 import {Logger} from "@/shared/_feat/logger/Logger.ts";

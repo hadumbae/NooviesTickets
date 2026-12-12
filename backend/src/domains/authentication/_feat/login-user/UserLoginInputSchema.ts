@@ -3,11 +3,11 @@
  */
 
 import {z} from "zod";
-import {EmailStringSchema, PasswordInputSchema} from "@noovies-tickets/common";
+import {PasswordInputSchema, UserEmailSchema} from "@noovies-tickets/common";
 
 /** Zod schema for validating user login input data. */
 export const UserLoginInputSchema = z.object({
-    email: EmailStringSchema.max(255, "Max. 255 Chars"),
+    email: UserEmailSchema,
     password: PasswordInputSchema,
 });
 

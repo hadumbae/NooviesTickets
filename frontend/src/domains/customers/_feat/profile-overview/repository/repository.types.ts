@@ -2,7 +2,7 @@
  * @fileoverview Type definitions for the customer profile overview repository.
  */
 
-import {UserUniqueCode} from "@/domains/users/_schema/fields/UserUniqueCodeSchema.ts";
+import {UserUniqueCode} from "@noovies-tickets/common";
 
 /** Configuration for fetching a customer profile view. */
 export type GetFetchCustomerProfileViewDataConfig = {

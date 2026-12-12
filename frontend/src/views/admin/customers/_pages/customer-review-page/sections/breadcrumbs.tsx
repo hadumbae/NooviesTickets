@@ -3,7 +3,7 @@
  */
 
 import {ReactElement} from "react";
-import {UserUniqueCode} from "@/domains/users/_schema/fields/UserUniqueCodeSchema.ts";
+import {UserUniqueCode} from "@noovies-tickets/common";
 import {MovieReviewUniqueCode} from "@/domains/movie-reviews";
 import {LoggedLink} from "@/views/shared/_feat/navigation/LoggedLink.tsx";
 import {Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator} from "@/views/shared/_comp/ui";

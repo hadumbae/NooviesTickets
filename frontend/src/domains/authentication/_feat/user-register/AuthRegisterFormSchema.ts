@@ -5,7 +5,7 @@
 import {z} from "zod";
 import {AnyValues} from "@/shared/_types";
 import {preprocessEmptyToUndefined, PasswordStringSchema} from "@noovies-tickets/common";
-import {UserEmailSchema, UserPersonalNameSchema} from "@/domains/users/_schema/fields";
+import {UserEmailSchema, UserPersonalNameSchema} from "@noovies-tickets/common";
 
 /** Base schema for registration input fields. */
 export const AuthRegisterFormBaseSchema = z.object({

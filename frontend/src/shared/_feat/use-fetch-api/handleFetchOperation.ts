@@ -2,12 +2,12 @@
  * @fileoverview Utility for performing standardized fetch requests with integrated parsing and error handling.
  */
 
-import Cookies from "js-cookie";
 import {FetchRequestReturns} from "@/shared/_types/request/FetchRequestReturns.ts";
 import {RequestMethod} from "@/shared/_types/request/RequestMethod.ts";
 import {handleBadResponse} from "@/shared/_feat/use-fetch-api/bad-response";
 import {executeFetch} from "@/shared/_feat/use-fetch-api/fetch";
 import {clearLocalAuthUser} from "@/domains/authentication/_feat/storage/clearLocalAuthUser.ts";
+import {hasLocalAuthUser} from "@/domains/authentication/_feat/storage/hasLocalAuthUser.ts";
 import {isRefreshEligible} from "@/domains/authentication/_feat/user-refresh/isRefreshEligible.ts";
 import {getUserAuthTokenRefreshPromise} from "@/domains/authentication/_feat/user-refresh/getUserAuthTokenRefreshPromise.ts";
 import { parseJSON } from "@noovies-tickets/common";
@@ -42,7 +42,7 @@ export async function handleFetchOperation<TReturns = unknown, TPayload = unknow
     const fetchConfig = {url, method, headers, body, signal};
     let response: Response = await executeFetch(fetchConfig);
 
-    if (response.status === 401 && isRefreshEligible(url) && Cookies.get("refreshBy")) {
+    if (response.status === 401 && isRefreshEligible(url) && hasLocalAuthUser()) {
         let refreshed = false;
 
         try {

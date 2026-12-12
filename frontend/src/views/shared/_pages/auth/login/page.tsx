@@ -3,8 +3,6 @@
  * @filename AuthLoginPage.tsx
  */
 
-import Cookies from "js-cookie";
-import {DateTime} from "luxon";
 import {ReactElement, useEffect} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
 import {toast} from "react-toastify";
@@ -13,8 +11,8 @@ import {PageCenter} from "@/views/shared/_comp/page";
 import {AuthLoginPageHeader} from "@/views/shared/_pages/auth/login/header.tsx";
 import {AuthLoginFormView} from "@/views/shared/_feat/auth-login-form/AuthLoginFormView.tsx";
 import {SROnly} from "@/views/shared/_comp/screen-readers";
-import {User} from "@/domains/users/_schema/user/UserSchema.ts";
-import {setAuthExpireBy} from "@/domains/authentication/_feat/storage";
+import {setAuthSession} from "@/domains/authentication/_feat/storage";
+import {AuthLoginPayload} from "@/domains/authentication/_feat/common/AuthLoginPayloadSchema.ts";
 import {useSetAuthUser} from "@/domains/authentication/_feat/manage-auth-user-data";
 import {AuthLoginForm} from "@/views/shared/_feat/auth-login-form/AuthLoginForm.tsx";
 
@@ -35,12 +33,9 @@ export function AuthLoginPage(): ReactElement {
         }
     }, [location.state?.showLoginError, location.state?.loginErrorMessage]);
 
-    const onSubmitSuccess = (user: User) => {
-        const refreshByDate = Cookies.get("refreshBy");
-        const refreshDate = refreshByDate ? DateTime.fromISO(refreshByDate) : DateTime.now();
-
-        setAuthUser(user);
-        setAuthExpireBy(refreshDate);
+    const onSubmitSuccess = (payload: AuthLoginPayload) => {
+        setAuthSession(payload);
+        setAuthUser(payload.user);
 
         const path = clearRedirectPath() ?? "/";
         navigate(path);

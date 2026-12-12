@@ -6,7 +6,7 @@ import {ReactElement} from "react";
 import {LoggedLink} from "@/views/shared/_feat";
 import {cn} from "@/shared/_feat";
 import {ObjectIdString} from "@noovies-tickets/common";
-import {UserUniqueCode} from "@/domains/users/_schema/fields/UserUniqueCodeSchema.ts";
+import {UserUniqueCode} from "@noovies-tickets/common";
 
 /** Style overrides for the CustomerUniqueCodeDisplay component. */
 export type DisplayClassNames = {

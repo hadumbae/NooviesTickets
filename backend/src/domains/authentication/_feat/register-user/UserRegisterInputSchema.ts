@@ -3,12 +3,12 @@
  */
 
 import {z} from "zod";
-import {NonEmptyStringSchema, EmailStringSchema, PasswordStringSchema} from "@noovies-tickets/common";
+import {PasswordStringSchema, UserEmailSchema, UserPersonalNameSchema} from "@noovies-tickets/common";
 
 /** Zod schema for validating user registration requests, including password confirmation matching. */
 export const UserRegisterInputSchema = z.object({
-    name: NonEmptyStringSchema.min(3, "Min. 3 Chars").max(255, "Max. 255 Chars"),
-    email: EmailStringSchema.max(255, "Max. 255 Chars"),
+    name: UserPersonalNameSchema,
+    email: UserEmailSchema,
     password: PasswordStringSchema,
     confirm: PasswordStringSchema,
 }).refine(

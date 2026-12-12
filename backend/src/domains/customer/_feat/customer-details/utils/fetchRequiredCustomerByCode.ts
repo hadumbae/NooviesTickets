@@ -4,7 +4,7 @@
 
 import {UserModel} from "@/domains/users/_models/user/User.model";
 import createHttpError from "http-errors";
-import type {UserUniqueCode} from "@/domains/users/_feat/manage-user-unique-code/schemas";
+import type {UserUniqueCode} from "@noovies-tickets/common";
 import type {DocumentType} from "@/shared/_types/mongoose/DocumentType";
 import type {LeanUserSchemaFields} from "@/domains/users/_models/user/User.types";
 import {LeanUserQuerySelectFields} from "@/domains/users";

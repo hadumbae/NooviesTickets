@@ -1,3 +1,4 @@
+export * from "./auth-session";
 export * from "./change-user-password";
 export * from "./login-user";
 export * from "./logout-user";

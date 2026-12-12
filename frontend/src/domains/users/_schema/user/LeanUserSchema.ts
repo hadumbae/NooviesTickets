@@ -4,7 +4,7 @@
 
 import {z} from "zod";
 import {IDStringSchema, UserStatusSchema} from "@noovies-tickets/common";
-import {UserPersonalNameSchema, UserUniqueCodeSchema} from "@/domains/users/_schema/fields";
+import {UserPersonalNameSchema, UserUniqueCodeSchema} from "@noovies-tickets/common";
 
 /** Zod schema for identifying a user with minimal metadata. */
 export const LeanUserSchema = z.object({

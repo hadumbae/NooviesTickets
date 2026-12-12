@@ -5,7 +5,7 @@
 import {z} from "zod";
 import {generateArraySchema} from "@noovies-tickets/common";
 import {preprocessOptionalField, UserRoleSchema} from "@noovies-tickets/common";
-import {UserPersonalNameSchema, UserUniqueCodeSchema, UserEmailSchema} from "@/domains/users/_schema/fields";
+import {UserPersonalNameSchema, UserUniqueCodeSchema, UserEmailSchema} from "@noovies-tickets/common";
 
 /** Zod schema for validating user search and filter parameters. */
 export const UserQueryFilterSchema = z.object({

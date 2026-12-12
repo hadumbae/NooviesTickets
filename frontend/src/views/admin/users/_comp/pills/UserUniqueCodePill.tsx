@@ -3,7 +3,7 @@
  */
 
 import {ReactElement} from "react";
-import {UserUniqueCode} from "@/domains/users/_schema/fields/UserUniqueCodeSchema.ts";
+import {UserUniqueCode} from "@noovies-tickets/common";
 import {cn} from "@/shared/_feat";
 
 /** Custom class names for the UserUniqueCodePill sub-elements. */

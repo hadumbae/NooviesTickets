@@ -3,7 +3,7 @@
  */
 
 import {createForm} from "@/shared/_feat";
-import {User} from "@/domains/users/_schema/user/UserSchema.ts";
+import {AuthLoginPayload} from "@/domains/authentication/_feat/common/AuthLoginPayloadSchema.ts";
 import {useAuthLoginUser} from "@/domains/authentication/_feat/user-login/useAuthLoginUser.ts";
 import {
     AuthLoginFormData,
@@ -15,7 +15,7 @@ const {SubmitForm} = createForm<
     AuthLoginFormValues,
     AuthLoginFormData,
     unknown,
-    User
+    AuthLoginPayload
 >({
     formName: "auth-login-form",
     schema: AuthLoginFormSchema,

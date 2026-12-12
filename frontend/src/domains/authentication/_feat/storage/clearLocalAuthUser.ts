@@ -4,10 +4,12 @@
 
 import {User, UserSchema} from "@/domains/users/_schema/user/UserSchema.ts";
 
-/** Clears the persisted authentication user data from local storage. */
+/** Clears the persisted authentication user and session timing from local storage. */
 export function clearLocalAuthUser(): User | null {
     const userString = localStorage.getItem("authUser");
     localStorage.removeItem("authUser");
+    localStorage.removeItem("authExpireBy");
+    localStorage.removeItem("authExpiresAt");
 
     try {
         if (!userString) return null;
