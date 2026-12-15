@@ -8,7 +8,7 @@ const validTasks: SchemaTestTask<typeof PersonNameSchema>[] = [
         success: true,
         description: "valid person names",
         values: [
-            generateAlphanumericString(1),
+            generateAlphanumericString(3),
             generateAlphanumericString(100),
             generateAlphanumericString(255),
         ],
@@ -18,14 +18,14 @@ const validTasks: SchemaTestTask<typeof PersonNameSchema>[] = [
 const invalidTasks: SchemaTestTask<typeof PersonNameSchema>[] = [
     {
         success: false,
-        description: "empty person name",
-        values: [""],
+        description: "person names under 3 characters once trimmed",
+        values: ["", "ab", "  ab  "],
         callback: ({success, error}) => {
             if (!success) {
                 const {issues} = error;
 
                 expect(issues).toHaveLength(1);
-                expect(issues[0].message).toBe("Min. 1 Char");
+                expect(issues[0].message).toBe("Min. 3 Chars");
             }
         }
     },

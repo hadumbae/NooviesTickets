@@ -4,30 +4,25 @@
  */
 
 import {z} from "zod";
-import {NonEmptyStringSchema, UTCDateOnlySchema, ISO3166Alpha2CountryCodeSchema} from "@noovies-tickets/common";
+import {
+    ISO3166Alpha2CountryCodeSchema,
+    NonFutureDateStringSchema,
+    PersonBiographySchema,
+    PersonNameSchema,
+    UTCDateOnlySchema,
+} from "@noovies-tickets/common";
 
-/**
- * Validates Person data for creation or updates.
- */
+/** Zod schema for creating or updating a person. Field rules come from the shared Person field schemas. */
 export const PersonInputSchema = z.object({
-    /** 3-255 characters. */
-    name: NonEmptyStringSchema
-        .min(3, "Must be at least 3 characters.")
-        .max(255, "Name must not be more than 255 characters."),
-
-    /** 1-1000 characters. */
-    biography: NonEmptyStringSchema
-        .min(1, "Required.")
-        .max(1000, "Must be 1000 characters or less."),
-
-    /** Valid UTC date-only string. */
-    dob: UTCDateOnlySchema,
-
+    /** 3-255 characters, trimmed. */
+    name: PersonNameSchema,
+    /** 1-1000 characters, trimmed. */
+    biography: PersonBiographySchema,
+    /** `YYYY-MM-DD`, not in the future, converted to a UTC date. */
+    dob: NonFutureDateStringSchema.pipe(UTCDateOnlySchema),
     /** Valid ISO 3166-1 alpha-2 code. */
     nationality: ISO3166Alpha2CountryCodeSchema,
 });
 
-/**
- * Type representing the validated input data for a Person.
- */
+/** Validated person input. */
 export type PersonInputData = z.infer<typeof PersonInputSchema>;

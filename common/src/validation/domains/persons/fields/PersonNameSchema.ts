@@ -3,10 +3,12 @@
  */
 
 import {z} from "zod";
-import {NonEmptyStringSchema} from "../../../schema/strings/NonEmptyStringSchema";
+import {TrimmedStringSchema} from "../../../schema/strings/TrimmedStringSchema";
 
 /** Zod schema for validating a person's name string. */
-export const PersonNameSchema = NonEmptyStringSchema.max(255, "Max. 255 Chars");
+export const PersonNameSchema = TrimmedStringSchema
+    .min(3, "Min. 3 Chars")
+    .max(255, "Max. 255 Chars");
 
 /** TypeScript type for a person's name inferred from PersonNameSchema. */
 export type PersonName = z.infer<typeof PersonNameSchema>;

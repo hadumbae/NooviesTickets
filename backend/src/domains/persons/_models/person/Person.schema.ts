@@ -25,12 +25,12 @@ export const PersonSchema = new Schema<PersonSchemaFields>(
             maxlength: [255, "Name must be 255 characters or less."],
         },
 
-        /** Biography limited to 2000 characters. */
+        /** Biography limited to 1000 characters. */
         biography: {
             type: String,
             trim: true,
             required: [true, "Biography is required."],
-            maxlength: [2000, "Biography must be 2000 characters or less."],
+            maxlength: [1000, "Biography must be 1000 characters or less."],
         },
 
         /** Date of birth with future-date validation. */

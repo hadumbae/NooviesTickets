@@ -1,15 +1,23 @@
 /**
- * @file Person.schema.middleware.ts
+ * @file Person.middleware.ts
  *
  * Mongoose middleware for the Person schema.
- * Handles slug generation, virtual population,
- * and cascading deletes.
+ * Handles slug generation and cascading deletes
+ * (movie credits and the Cloudinary profile image).
+ *
+ * Delete cascades live only in query middleware: in Mongoose 8, `doc.deleteOne()` (used by the
+ * admin delete route) runs the `deleteOne` query hooks with an `_id` filter, so document hooks
+ * would run the same cleanup twice. The helpers they use live in `Person.helpers.ts`.
  */
 
 import {PersonSchema} from "@/domains/persons/_models/person/Person.schema.js";
 import type {HydratedDocument, Query} from "mongoose";
-import {MovieCreditModel} from "@/domains/movie-credits/_models/credit/MovieCredit.model";
 import {generateSlug} from "@noovies-tickets/common";
+import {
+    cascadeQueryDelete,
+    removeProfileImages,
+    takeMatchedProfileImages,
+} from "@/domains/persons/_models/person/Person.helpers";
 import type {PersonSchemaFields} from "@/domains/persons/_models/person/Person.types";
 
 /**
@@ -32,39 +40,34 @@ PersonSchema.pre(
     },
 );
 
-/**
- * Pre-document deletion middleware.
- *
- * Cascades deletion to all MovieCredit documents
- * associated with the person.
- */
+/** Pre-query `deleteOne` middleware: cascades to the first matching person's credits. */
 PersonSchema.pre(
     "deleteOne",
-    {query: false, document: true},
-    async function (this: HydratedDocument<PersonSchemaFields>) {
-        const {_id} = this;
-        if (!_id) return;
+    {query: true, document: false},
+    async function (this: Query<any, PersonSchemaFields>) {
+        await cascadeQueryDelete(this, true);
+    },
+);
 
-        await MovieCreditModel.deleteMany({person: _id});
+/** Pre-query `deleteMany` middleware: cascades to every matching person's credits. */
+PersonSchema.pre(
+    "deleteMany",
+    {query: true, document: false},
+    async function (this: Query<any, PersonSchemaFields>) {
+        await cascadeQueryDelete(this, false);
     },
 );
 
 /**
- * Pre-query deletion middleware.
+ * Post-query deletion middleware.
  *
- * Cascades deletion to MovieCredit documents
- * matching the deletion filter.
- *
- * @remarks
- * Applies to `deleteOne` and `deleteMany` queries.
+ * Removes the deleted people's profile images from Cloudinary.
  */
-PersonSchema.pre(
+PersonSchema.post(
     ["deleteOne", "deleteMany"],
     {query: true, document: false},
     async function (this: Query<any, PersonSchemaFields>) {
-        const {_id} = this.getFilter();
-        if (!_id) return;
-
-        await MovieCreditModel.deleteMany({movie: _id});
+        const imagePublicIDs = takeMatchedProfileImages(this);
+        if (imagePublicIDs.length) await removeProfileImages(imagePublicIDs);
     },
 );

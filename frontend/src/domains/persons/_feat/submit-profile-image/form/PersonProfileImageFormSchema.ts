@@ -3,37 +3,21 @@
  */
 
 import {z} from "zod";
+import {refineRequireImageFile} from "@/shared/_feat/handle-image-upload";
+import {FileInstanceSchema} from "@/shared/_schemas/file-uploads";
 import {AnyValues} from "@/shared/_types";
 
-/** List of MIME types allowed for profile image uploads. */
-const ACCEPTED_PROFILE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-/** Base Zod schema for the profile image form. */
+/** Base schema for the person profile image upload form. */
 export const PersonProfileImageFormBaseSchema = z.object({
-    profileImage: z.instanceof(File, {message: "Required."}),
+    profileImage: FileInstanceSchema,
 });
 
-/** Zod schema for validating profile image file constraints and types. */
-export const PersonProfileImageFormSchema = PersonProfileImageFormBaseSchema.superRefine((values, ctx) => {
-    const {profileImage} = values;
-    const code = "custom";
-    const path = ["profileImage"];
+/** Profile image upload form: requires a non-empty image of an accepted type (the shared `AcceptedImageTypeConstant`). */
+export const PersonProfileImageFormSchema = PersonProfileImageFormBaseSchema
+    .superRefine(refineRequireImageFile({field: "profileImage"}));
 
-    if (!(profileImage instanceof File)) {
-        ctx.addIssue({code, path, message: "Must be a File instance."});
-    }
-
-    if (profileImage instanceof File && profileImage.size <= 0) {
-        ctx.addIssue({code, path, message: "Cannot upload empty file."});
-    }
-
-    if (profileImage instanceof File && !ACCEPTED_PROFILE_IMAGE_TYPES.includes(profileImage.type)) {
-        ctx.addIssue({code, path, message: "Accepted Image Types: JPG, JPEG, PNG, WEBP."});
-    }
-});
-
-/** Type representing the validated data for the profile image form. */
+/** Validated profile image form data. */
 export type PersonProfileImageFormData = z.infer<typeof PersonProfileImageFormSchema>;
 
-/** Type representing the raw input values for the profile image form. */
+/** Raw profile image form values. */
 export type PersonProfileImageFormValues = AnyValues<PersonProfileImageFormData>;
