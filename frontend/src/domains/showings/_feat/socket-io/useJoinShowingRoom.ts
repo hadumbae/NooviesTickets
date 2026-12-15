@@ -34,7 +34,6 @@ export function useJoinShowingRoom(
         socket.emit("join-showing", showingId);
 
         const handleStatusChanged = (payload: SocketEventPayloadMap["SHOWING_STATUS_CHANGED"]) => {
-            console.log("[socket.io] received SHOWING_STATUS_CHANGED", payload, "watching:", showingId);
             if (payload.showingId !== showingId) return;
 
             queryClient.invalidateQueries({

@@ -31,7 +31,6 @@ export function MovieReviewHelpfulButton(
                         <Button
                             variant="link"
                             size="icon"
-                            onClick={() => console.log("Added To Like")}
                             className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-3xl"
                             disabled={disabled}
                         >

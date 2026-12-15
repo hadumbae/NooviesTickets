@@ -14,7 +14,5 @@ export function generateUserUniqueCode() {
 
     const codeString = `usr-${nID()}-${nID()}`;
 
-    console.log(codeString);
-
     return codeString.toUpperCase();
 }

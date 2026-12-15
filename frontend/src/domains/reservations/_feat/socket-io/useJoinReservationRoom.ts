@@ -35,7 +35,6 @@ export function useJoinReservationRoom(
         socket.emit("join-reservation", reservationId);
 
         const handleStatusChanged = (payload: SocketEventPayloadMap["RESERVATION_STATUS_CHANGED"]) => {
-            console.log("[socket.io] received RESERVATION_STATUS_CHANGED", payload, "watching:", reservationId);
             if (payload.reservationId !== reservationId) return;
 
             queryClient.invalidateQueries({

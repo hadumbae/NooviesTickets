@@ -20,7 +20,6 @@ export async function patchRemoveMoviePosterImage(req: Request, res: Response): 
 /** Express controller that handles deleting a movie's banner image. */
 export async function patchRemoveMovieBannerImage(req: Request, res: Response): Promise<Response> {
     const {_id} = req.parsedConfig as ManageMovieImageRouteConfig;
-    console.log("ID: ", _id);
 
     const movie = await removeMovieBannerImage({movieID: _id});
     return res.status(200).json(movie);

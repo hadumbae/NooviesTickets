@@ -47,7 +47,6 @@ export function GenreImageUploadForm(
             });
 
             const data = await mutateAsync({_id, formData});
-            console.log("Mutation Response:", data);
 
             submitConfig.resetOnSuccess && form.reset(resetValues);
 

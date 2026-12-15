@@ -47,10 +47,6 @@ export function ShowingInfoPageContent(
         navigate("/account/reservations");
     };
 
-    console.log("Showing ID: ", showingID);
-
-    // 6ac00dff88d8d1ad7ec0ad4b
-    // 6a9749be3a247914d779b788
     return (
         <PageFlexWrapper>
             <ShowingInfoPageHeader showing={showing}/>

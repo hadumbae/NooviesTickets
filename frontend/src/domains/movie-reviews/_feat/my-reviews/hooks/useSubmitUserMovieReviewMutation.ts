@@ -32,8 +32,6 @@ export function useSubmitUserMovieReviewMutation(): UseMutationResult<MovieRevie
 
         const {result} = await action();
 
-        console.log("Invalid Review: ", result);
-
         const {success, data: parsedData, error} = validateData({
             data: result,
             schema: MovieReviewSchema,
@@ -41,7 +39,6 @@ export function useSubmitUserMovieReviewMutation(): UseMutationResult<MovieRevie
 
 
         if (!success) {
-            console.log("Errors: ", error.errors)
             throw error;
         }
 

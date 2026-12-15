@@ -87,7 +87,7 @@ export function emitToRooms<TEvent extends SocketEvent>(
         (count, room) => count + (server.sockets.adapter.rooms.get(room)?.size ?? 0),
         0,
     );
-    console.log(`[socket.io] emitting "${event}" to rooms [${rooms.join(", ")}] — ${recipientCount} socket(s) currently joined`, payload);
+    console.log(`[socket.io] emitting "${event}" to rooms [${rooms.join(", ")}] — ${recipientCount} socket(s) currently joined`);
 
     server.to(rooms).emit(event, payload);
 }

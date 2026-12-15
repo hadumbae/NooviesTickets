@@ -38,7 +38,6 @@ export function UpdateUserPasswordForm(
     });
 
     const submitHandler = (values: UserPasswordUpdateFormData) => {
-        console.log("[UpdateUserPasswordForm] Values: ", values);
         mutate(values);
     }
 

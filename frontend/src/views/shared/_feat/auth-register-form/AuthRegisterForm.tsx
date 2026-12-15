@@ -42,7 +42,7 @@ export function AuthRegisterForm(
             <Form {...form}>
                 <form
                     id={formID}
-                    onSubmit={form.handleSubmit(onSubmit, (errors) => console.log("Auth Register Errors: ", errors))}
+                    onSubmit={form.handleSubmit(onSubmit)}
                 >
                     {children}
                 </form>

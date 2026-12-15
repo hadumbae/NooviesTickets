@@ -16,7 +16,7 @@ export async function clearActiveRefreshToken(
     {rawString}: TokenConfig
 ) {
     if (!rawString) {
-        console.warn(`No active token, value received: ${rawString}`);
+        console.warn("No refresh token received; nothing to revoke.");
         return;
     }
 
@@ -24,7 +24,7 @@ export async function clearActiveRefreshToken(
     const staleToken = await RefreshTokenModel.findOne({tokenHash});
 
     if (!staleToken) {
-        console.warn(`Invalid Refresh Token: ${rawString}`);
+        console.warn("Refresh token not found; nothing to revoke.");
         return;
     }
 
