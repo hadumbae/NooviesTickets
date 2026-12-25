@@ -1,4 +1,4 @@
-import {createSchemaTests, type SchemaTestTask} from "@noovies-tickets/common";
+import {createSchemaTests, type SchemaTestTask} from "@noovies-tickets/common/testing";
 import {AuthUserSchema} from "@/domains/authentication/_validation/AuthUserSchema";
 import {expect} from "vitest";
 import {mockUsers} from "@/domains/authentication/_validation/MockUsers";

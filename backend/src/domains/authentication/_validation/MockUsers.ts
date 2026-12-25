@@ -1,6 +1,6 @@
 import type {UserSchemaFields} from "@/domains/users/_models/user/User.types";
 import {Types} from "mongoose";
-import {generateObjectIdPlaceholder} from "@noovies-tickets/common";
+import {generateObjectIdPlaceholder} from "@noovies-tickets/common/testing";
 
 type MockUserString = "adminUser" | "clientUser" | "inactiveUser" | "emptyUser" | "invalidUser" | "missingRoleUser"
 export const mockUsers: Record<MockUserString, Partial<UserSchemaFields>> = {

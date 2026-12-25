@@ -4,8 +4,21 @@
     {
       "name": "next-web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--workspace=next-web"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--workspace=next-web"
+      ],
       "port": 3001
+    },
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "source ~/.nvm/nvm.sh && nvm use >/dev/null && npm run web --workspace=mobile"
+      ],
+      "port": 8081
     }
   ]
 }

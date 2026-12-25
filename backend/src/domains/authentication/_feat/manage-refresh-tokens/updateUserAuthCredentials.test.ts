@@ -7,7 +7,7 @@ import {DateTime} from "luxon";
 import {createRefreshTokenHash} from "@/domains/authentication/_feat/manage-refresh-tokens/createRefreshTokenHash";
 import crypto from "crypto";
 import {mockUsers} from "@/domains/authentication/_validation/MockUsers";
-import {generateObjectIdPlaceholder} from "@noovies-tickets/common";
+import {generateObjectIdPlaceholder} from "@noovies-tickets/common/testing";
 import {validateStaleToken} from "@/domains/authentication/_feat/manage-refresh-tokens/validateStaleToken";
 
 const mockExpiresAt = DateTime.now().plus({days: 30}).toJSDate();
