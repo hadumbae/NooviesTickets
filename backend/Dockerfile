@@ -6,6 +6,7 @@ COPY frontend/package.json ./frontend/
 COPY backend/package.json ./backend/
 COPY common/package.json ./common/
 COPY mobile/package.json ./mobile/
+COPY next-web/package.json ./next-web/
 RUN npm ci --workspace=backend --include-workspace-root
 
 COPY common ./common
