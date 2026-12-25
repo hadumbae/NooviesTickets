@@ -138,4 +138,50 @@ describe("validateStaleToken", () => {
         expect(staleTokenThree!.revoked).toBe(true);
 
     });
+
+    describe("reuse grace window", () => {
+        async function createRotatedToken(rotatedAt?: Date) {
+            const user = await UserModel.create({...mockUsers.adminUser, password: "abc123abc123abc123abc"});
+            const {rawToken, tokenHash} = createRefreshTokenHash();
+            const token = await RefreshTokenModel.create({
+                tokenHash,
+                user: user._id,
+                expiresAt: mockExpiresAt,
+                family: mockFamily,
+                ip: mockIP,
+                revoked: true,
+                rotatedAt,
+            });
+
+            return {rawToken, token};
+        }
+
+        it('returns a token rotated moments ago instead of treating it as theft', async () => {
+            const {rawToken, token} = await createRotatedToken(new Date());
+
+            const result = await validateStaleToken({token: rawToken});
+
+            expect(result._id.equals(token._id)).toBe(true);
+        });
+
+        it('treats a token rotated outside the window as theft and closes the family', async () => {
+            const longAgo = DateTime.now().minus({minutes: 5}).toJSDate();
+            const {rawToken, token} = await createRotatedToken(longAgo);
+
+            await expect(validateStaleToken({token: rawToken}))
+                .rejects
+                .toMatchObject({status: 403, message: "Forbidden. Token Already Revoked."});
+
+            const checkToken = await RefreshTokenModel.findById(token._id);
+            expect(checkToken!.rotatedAt).toBeUndefined();
+        });
+
+        it('rejects a revoked token that was never rotated (logout or theft)', async () => {
+            const {rawToken} = await createRotatedToken(undefined);
+
+            await expect(validateStaleToken({token: rawToken}))
+                .rejects
+                .toMatchObject({status: 403});
+        });
+    });
 });

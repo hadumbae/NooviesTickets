@@ -10,6 +10,7 @@ import {
     NonNegativeNumberSchema,
     NumberValueSchema,
     PositiveNumberSchema,
+    preprocessEmptyToUndefined,
     preprocessToBoolean,
     preprocessToNumber,
     StringValueSchema
@@ -30,11 +31,13 @@ export const EnvironmentVariablesSchema = z.object({
     IPIFY_KEY: StringValueSchema,
     JWT_SECRET: StringValueSchema,
     REQUIRE_SECURE_COOKIES: preprocessToBoolean(BooleanValueSchema.optional()).optional(),
+    AUTH_COOKIE_SAME_SITE: preprocessEmptyToUndefined(z.enum(["lax", "strict", "none"]).optional()).optional(),
     PAGINATION_PAGE_DEFAULT: preprocessToNumber(PositiveNumberSchema).catch(1),
     PAGINATION_PER_PAGE_DEFAULT: preprocessToNumber(PositiveNumberSchema).catch(10),
     CREDENTIALS_EXPIRY_DURATION: preprocessToNumber(PositiveNumberSchema).catch(15),
     REFRESH_EXPIRY_DURATION: preprocessToNumber(NonNegativeNumberSchema).catch(12),
     REFRESH_TOKEN_LIFETIME: preprocessToNumber(NonNegativeNumberSchema).catch(30),
+    REFRESH_REUSE_GRACE_SECONDS: preprocessToNumber(NonNegativeNumberSchema).catch(10),
 });
 
 /** Represents validated application environment variables derived from EnvironmentVariablesSchema. */

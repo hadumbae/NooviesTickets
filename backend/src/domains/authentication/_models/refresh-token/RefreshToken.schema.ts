@@ -32,6 +32,10 @@ export const RefreshTokenSchema = new Schema<RefreshTokenSchemaFields>({
         default: false,
     },
 
+    rotatedAt: {
+        type: Date,
+    },
+
     ip: {
         type: String,
         validate: {

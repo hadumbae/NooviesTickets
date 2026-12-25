@@ -8,7 +8,6 @@ import {createRefreshTokenHash} from "@/domains/authentication/_feat/manage-refr
 import crypto from "crypto";
 import {mockUsers} from "@/domains/authentication/_validation/MockUsers";
 import {generateObjectIdPlaceholder} from "@noovies-tickets/common/testing";
-import {validateStaleToken} from "@/domains/authentication/_feat/manage-refresh-tokens/validateStaleToken";
 
 const mockExpiresAt = DateTime.now().plus({days: 30}).toJSDate();
 const mockIP = "172.217.16.142";
@@ -99,5 +98,23 @@ describe("updateUserAuthCredentials", () => {
         await expect(updateUserAuthCredentials({ipAddress: mockIP, incomingToken: rawToken}))
             .rejects
             .toMatchObject({status: 403, message: "Forbidden. Unknown user."});
+    });
+    it('concurrent reuse within the grace window, both succeed without revoking the family', async () => {
+        const {rawToken, staleToken} = await createMockToken();
+
+        const first = await updateUserAuthCredentials({ipAddress: mockIP, incomingToken: rawToken});
+        const rotatedAt = (await RefreshTokenModel.findById(staleToken._id))!.rotatedAt;
+        const second = await updateUserAuthCredentials({ipAddress: mockIP, incomingToken: rawToken});
+
+        expect(first.refreshToken.revoked).toBe(false);
+        expect(second.refreshToken.revoked).toBe(false);
+        expect(second.refreshToken.family).toBe(mockFamily);
+
+        const familyTokens = await RefreshTokenModel.find({family: mockFamily, revoked: false});
+        expect(familyTokens).toHaveLength(2);
+
+        const checkToken = await RefreshTokenModel.findById(staleToken._id);
+        expect(rotatedAt).toBeInstanceOf(Date);
+        expect(checkToken!.rotatedAt).toEqual(rotatedAt);
     });
 })

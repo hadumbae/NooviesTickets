@@ -3,8 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // `common` ships raw TypeScript, so Next has to compile it.
   transpilePackages: ["@noovies-tickets/common"],
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${process.env.API_URL}/:path*` }];
+  },
   turbopack: {
     rules: {
       "*.css": {

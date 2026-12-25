@@ -13,5 +13,11 @@ type ClearConfig = {
 export async function revokeUserRefreshTokens(
     {userId}: ClearConfig,
 ): Promise<void> {
-    await RefreshTokenModel.updateMany({user: userId}, {$set: {revoked: true}});
+    await RefreshTokenModel.updateMany(
+        {user: userId},
+        {
+            $set: {revoked: true},
+            $unset: {rotatedAt: 1},
+        }
+    );
 }

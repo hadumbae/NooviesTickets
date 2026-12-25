@@ -13,6 +13,7 @@ export type RefreshTokenSchemaFields = BaseModel & ModelTimestamps & {
     tokenHash: string;
     expiresAt: Date;
     revoked: boolean;
+    rotatedAt?: Date;
     ip?: IpString;
     family: string;
 };

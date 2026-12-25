@@ -8,13 +8,12 @@ import {DateTime} from "luxon";
 import {convertToMilliseconds, getEnvVariables} from "@/shared/_feat";
 import {AuthSessionSchema, type AuthLoginPayload} from "@noovies-tickets/common";
 import {AuthUserSchema, type AuthUser} from "@/domains/authentication/_validation/AuthUserSchema";
+import {getAuthCookieOptions} from "@/domains/authentication/_feat/auth-session/getAuthCookieOptions";
 
 type SendConfig = {
     res: Response;
     user: AuthUser;
-    /** Signed JWT for the httpOnly `authToken` cookie. */
     authHash: string;
-    /** Raw refresh token for the httpOnly `refreshToken` cookie. */
     issuedToken: string;
 };
 
@@ -31,8 +30,8 @@ export function sendAuthSessionResponse(
         REFRESH_EXPIRY_DURATION,
         REFRESH_TOKEN_LIFETIME,
         CREDENTIALS_EXPIRY_DURATION,
-        REQUIRE_SECURE_COOKIES,
     } = getEnvVariables();
+    const cookieOptions = getAuthCookieOptions();
 
     const now = DateTime.utc();
     const refreshTokenLife = convertToMilliseconds({value: REFRESH_TOKEN_LIFETIME, from: "days"});
@@ -52,7 +51,7 @@ export function sendAuthSessionResponse(
 
     return res
         .status(200)
-        .cookie("authToken", authHash, {httpOnly: true, secure: REQUIRE_SECURE_COOKIES, maxAge: authTokenLife})
-        .cookie("refreshToken", issuedToken, {httpOnly: true, secure: REQUIRE_SECURE_COOKIES, maxAge: refreshTokenLife})
+        .cookie("authToken", authHash, {...cookieOptions, maxAge: authTokenLife})
+        .cookie("refreshToken", issuedToken, {...cookieOptions, maxAge: refreshTokenLife})
         .json(payload);
 }

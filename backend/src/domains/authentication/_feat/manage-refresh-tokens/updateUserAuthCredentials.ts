@@ -31,8 +31,11 @@ export async function updateUserAuthCredentials(
     const user = await UserModel.findById(staleToken.user).select("_id name email uniqueCode status roles");
     if (!user) throw createHttpError(403, "Forbidden. Unknown user.");
 
-    staleToken.revoked = true;
-    await staleToken.save();
+    if (!staleToken.revoked) {
+        staleToken.revoked = true;
+        staleToken.rotatedAt = new Date();
+        await staleToken.save();
+    }
 
     const authData = generateAuthenticationPayload({user});
 

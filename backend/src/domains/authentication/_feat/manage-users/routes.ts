@@ -15,6 +15,7 @@ import {
     UserPasswordUpdateInputSchema
 } from "@/domains/authentication/_feat/change-user-password";
 import {postLogoutUser} from "@/domains/authentication/_feat/logout-user";
+import {getCurrentUser} from "@/domains/authentication/_feat/current-user";
 import {
     getVerifyAdminStatus,
     postGrantAdminStatus,
@@ -43,6 +44,12 @@ router.post(
     "/logout",
     [setRefreshToken],
     asyncHandler(postLogoutUser),
+);
+
+router.get(
+    "/me",
+    isAuth,
+    asyncHandler(getCurrentUser),
 );
 
 router.post(
