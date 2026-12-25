@@ -1,11 +1,12 @@
 {
-  "name": "nooviesserver",
+  "name": "@noovies-tickets/backend",
   "version": "1.0.0",
   "description": "NooviesServer - The backend in Node/Express for the Noovies Movie Reservation Service.",
   "main": "dist/app.js",
   "type": "module",
   "scripts": {
-    "dev": "node --import=tsx --watch ./src/app.ts"
+    "dev": "node --import=tsx --watch ./src/app.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "noovies",
@@ -19,16 +20,6 @@
     "@graphql-tools/load-files": "7.0.1",
     "@graphql-tools/merge": "9.1.9",
     "@noovies-tickets/common": "*",
-    "@types/bcryptjs": "2.4.6",
-    "@types/cookie-parser": "1.4.8",
-    "@types/cors": "2.8.17",
-    "@types/express": "5.0.1",
-    "@types/jsonwebtoken": "9.0.7",
-    "@types/luxon": "3.7.1",
-    "@types/mongoose-lean-virtuals": "0.5.6",
-    "@types/multer": "1.4.12",
-    "@types/swagger-jsdoc": "6.0.4",
-    "@types/swagger-ui-express": "4.1.7",
     "@vvo/tzdb": "6.178.0",
     "bcryptjs": "2.4.3",
     "body-parser": "1.20.3",
@@ -52,11 +43,21 @@
     "swagger-jsdoc": "6.2.8",
     "swagger-ui-express": "5.0.1",
     "tsx": "4.19.2",
-    "typescript": "5.7.2",
     "zod": "3.24.1"
   },
   "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/cookie-parser": "1.4.8",
+    "@types/cors": "2.8.17",
+    "@types/express": "5.0.1",
+    "@types/jsonwebtoken": "9.0.7",
+    "@types/luxon": "3.7.1",
+    "@types/mongoose-lean-virtuals": "0.5.6",
+    "@types/multer": "1.4.12",
+    "@types/swagger-jsdoc": "6.0.4",
+    "@types/swagger-ui-express": "4.1.7",
     "mongodb-memory-server": "^10.4.3",
-    "vitest": "^4.1.4"
+    "typescript": "5.7.2",
+    "vitest": "4.1.4"
   }
 }

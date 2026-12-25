@@ -13,6 +13,7 @@ export default defineConfig({
                 extends: "./frontend/vite.config.ts",
                 test: {
                     name: "frontend",
+                    root: "./frontend",
                 },
             },
             {
