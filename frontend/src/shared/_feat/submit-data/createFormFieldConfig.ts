@@ -5,7 +5,6 @@
 import {FieldValues} from "react-hook-form";
 import {DisableFields, HideFields} from "@/shared/_types";
 import {ConditionalRenderConfig} from "@/shared/_types/form/HookFormFieldsetConfigTypes.ts";
-import {ReactElement} from "react";
 
 /** Configuration options for initializing the form field config generator. */
 type CreateConfig<TValues extends FieldValues> = {
@@ -21,7 +20,7 @@ export function createFormFieldConfig<TValues extends FieldValues>(
     {disableFields, hideFields, extraDisabled}: CreateConfig<TValues>
 ) {
     return <TKeys extends keyof TValues & string>(
-        {key, element}: { key: TKeys, element: ReactElement }
+        {key, element}: { key: TKeys, element: ConditionalRenderConfig["element"] }
     ): ConditionalRenderConfig => ({
         key,
         render: !hideFields?.[key],

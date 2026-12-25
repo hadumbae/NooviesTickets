@@ -10,7 +10,7 @@ export type ConditionalRenderConfig = {
     render: boolean;
     disabled?: boolean;
     key: string;
-    element: ReactElement;
+    element: ReactElement<{ disabled?: boolean }>;
 };
 
 /** Configuration for a fieldset that maps conditional rendering logic to specific form field keys. */
