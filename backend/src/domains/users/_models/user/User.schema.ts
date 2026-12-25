@@ -57,7 +57,7 @@ export const UserSchema = new Schema<UserSchemaFields>({
     },
 
     favourites: {
-        type: [{type: Schema.Types.ObjectId, ref: "Movies"}],
+        type: [{type: Schema.Types.ObjectId, ref: "Movie"}],
         required: [true, "Favourites is required."],
         validate: {
             message: "Favourites must have unique elements.",
