@@ -1,33 +1,42 @@
 /**
- * @fileoverview Middleware utility for unsetting unspecified model form fields in Express requests.
+ * @fileoverview Middleware that marks the fields an update request left empty, so the update can remove them.
  */
 
 import type {Model} from "mongoose";
 import type {NextFunction, Request, RequestHandler, Response} from "express";
-import type {BaseModel} from "@/shared/_types/model/BaseModel";
 
-type ModelFormParams<TModel extends BaseModel> = {
+type UnsetFieldsParams<TModel> = {
+    /** The route's model. Types the keys, and is checked at startup so a renamed field fails loudly. */
     model: Model<TModel>;
-    excludeKeys?: (keyof TModel)[];
+    /** The fields an admin may clear on this route. Nothing outside this list is ever unset. */
+    keys: (keyof TModel & string)[];
 };
 
 /**
- * Creates a RequestHandler middleware that compares the validated request body
- * with the schema fields of the provided Mongoose model and appends fields
- * that need to be unset to the request object.
+ * Creates middleware that sets `req.unsetFields` to the listed keys the validated body leaves out
+ * (or sends as `undefined`), so `updateDocument` removes them from the stored document.
+ *
+ * Forms leave an emptied optional field out of the request; without this, the old value would stay.
+ * Only the listed keys are ever unset: a field that is merely optional (left out to mean "no change"
+ * or "use the default") is kept unless it is listed.
+ *
+ * Must run after `validateZodSchema`.
+ *
+ * @throws {Error} At startup, if a key is not a field of the model's schema.
  */
-export function buildUnsetFields<TModel extends BaseModel>(
-    {model, excludeKeys = []}: ModelFormParams<TModel>
-): RequestHandler {
-    const retainKeys = ["_id", "__v", "createdAt", "updatedAt", "slug", "uniqueCode", ...excludeKeys];
-    const checkKeys = Object.keys(model.schema.paths).filter(k => !retainKeys.includes(k));
+export function buildUnsetFields<TModel>({model, keys}: UnsetFieldsParams<TModel>): RequestHandler {
+    const unknownKeys = keys.filter(key => !model.schema.path(key));
 
-    return (req: Request, res: Response, next: NextFunction) => {
+    if (unknownKeys.length > 0) {
+        throw new Error(`buildUnsetFields: ${model.modelName} has no field(s) ${unknownKeys.join(", ")}.`);
+    }
+
+    return (req: Request, _res: Response, next: NextFunction) => {
         if (req.validatedBody) {
-            const setKeys = Object.keys(req.validatedBody);
-            const unsetKeys = checkKeys.filter(k => !setKeys.includes(k));
+            const body = req.validatedBody as Record<string, unknown>;
+            const unsetKeys = keys.filter(key => body[key] === undefined);
 
-            req.unsetFields = Object.fromEntries(unsetKeys.map(k => ([k, 1])));
+            req.unsetFields = Object.fromEntries(unsetKeys.map(key => [key, 1]));
         }
 
         next();

@@ -85,7 +85,15 @@ const routes: CRUDRoute<MovieCreditSchemaFields>[] = [
             isAdmin,
             validateRequestConfig({schema: IDRouteConfigSchema}),
             validateZodSchema(MovieCreditInputSchema),
-            buildUnsetFields({model: MovieCreditModel})
+            buildUnsetFields({
+                model: MovieCreditModel,
+                keys: [
+                    "displayRoleName", "creditedAs", "notes",
+                    // CAST only; removed when a credit moves to CREW.
+                    "characterName", "billingOrder", "uncredited", "isPrimary",
+                    "voiceOnly", "cameo", "motionCapture", "archiveFootage",
+                ],
+            }),
         ],
         handler: update
     },

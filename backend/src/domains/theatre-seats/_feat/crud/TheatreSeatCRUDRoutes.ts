@@ -71,7 +71,8 @@ const routes: CRUDRoute<TheatreSeatSchemaFields>[] = [
             validateZodSchema(TheatreSeatInputSchema),
             buildUnsetFields({
                 model: TheatreSeatModel,
-                excludeKeys: ["row", "x", "y", "layoutType", "theatre", "screen"],
+                // seatLabel is optional; the rest belong to SEAT only and go when a seat becomes an aisle or stair.
+                keys: ["seatLabel", "seatType", "seatNumber", "isAvailable", "priceMultiplier"],
             }),
         ],
         handler: update

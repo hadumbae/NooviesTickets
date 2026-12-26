@@ -8,7 +8,7 @@ import {Router} from "express";
 import {buildCRUDRoutes, type CRUDRoute} from "@/shared/_feat/generic-crud/routes";
 import {isAuth} from "@/domains/authentication/_middleware/isAuth";
 import {isAdmin} from "@/domains/authentication/_middleware/isAdmin";
-import {buildAuthCRUDQueryStageMiddleware} from "@/shared/_feat/middleware";
+import {buildAuthCRUDQueryStageMiddleware, buildUnsetFields} from "@/shared/_feat/middleware";
 import {create, destroy, find, findById, findBySlug, paginated, update} from "@/shared/_feat/generic-crud/path-handlers";
 import {validateZodSchema} from "@/shared/_utils/schema/validators/validateZodSchema";
 import {validateRequestConfig} from "@/shared/_utils/schema/validators/validateRequestConfig";
@@ -67,7 +67,13 @@ const routes: CRUDRoute<MovieSchemaFields>[] = [
         /** Partial update of an existing Movie's metadata (e.g. availability, title, genres). */
         path: `/item/:_id`,
         method: "patch",
-        middleware: [isAuth, isAdmin, validateRequestConfig({schema: IDRouteConfigSchema}), validateZodSchema(MovieInputSchema)],
+        middleware: [
+            isAuth,
+            isAdmin,
+            validateRequestConfig({schema: IDRouteConfigSchema}),
+            validateZodSchema(MovieInputSchema),
+            buildUnsetFields({model: MovieModel, keys: ["originalTitle", "releaseDate", "trailerURL"]}),
+        ],
         handler: update
     },
     {

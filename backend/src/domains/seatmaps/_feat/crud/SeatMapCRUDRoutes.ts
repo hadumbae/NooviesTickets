@@ -8,7 +8,7 @@ import {Router} from "express";
 import {buildCRUDRoutes, type CRUDRoute} from "@/shared/_feat/generic-crud/routes";
 import {isAuth} from "@/domains/authentication/_middleware/isAuth";
 import {isAdmin} from "@/domains/authentication/_middleware/isAdmin";
-import {buildAuthCRUDQueryStageMiddleware} from "@/shared/_feat/middleware";
+import {buildAuthCRUDQueryStageMiddleware, buildUnsetFields} from "@/shared/_feat/middleware";
 import {create, destroy, find, findById, paginated, update} from "@/shared/_feat/generic-crud/path-handlers";
 import {validateZodSchema} from "@/shared/_utils/schema/validators/validateZodSchema";
 import {validateRequestConfig} from "@/shared/_utils/schema/validators/validateRequestConfig";
@@ -72,7 +72,14 @@ const routes: CRUDRoute<SeatMapSchemaFields>[] = [
         /** Update of a seat's availability, status, or pricing for a specific showing. */
         path: `/item/:_id`,
         method: "patch",
-        middleware: [isAuth, isAdmin, validateRequestConfig({schema: IDRouteConfigSchema}), validateZodSchema(SeatMapInputSchema), hasReferences],
+        middleware: [
+            isAuth,
+            isAdmin,
+            validateRequestConfig({schema: IDRouteConfigSchema}),
+            validateZodSchema(SeatMapInputSchema),
+            hasReferences,
+            buildUnsetFields({model: SeatMapModel, keys: ["overridePrice"]}),
+        ],
         handler: update
     },
     {

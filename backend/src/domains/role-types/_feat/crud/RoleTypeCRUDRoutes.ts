@@ -6,7 +6,7 @@ import {Router} from "express";
 import {buildCRUDRoutes, type CRUDRoute} from "@/shared/_feat/generic-crud/routes";
 import {isAuth} from "@/domains/authentication/_middleware/isAuth";
 import {isAdmin} from "@/domains/authentication/_middleware/isAdmin";
-import {buildAuthCRUDQueryStageMiddleware} from "@/shared/_feat/middleware";
+import {buildAuthCRUDQueryStageMiddleware, buildUnsetFields} from "@/shared/_feat/middleware";
 import {create, destroy, find, findById, paginated, update} from "@/shared/_feat/generic-crud/path-handlers";
 import {validateZodSchema} from "@/shared/_utils/schema/validators/validateZodSchema";
 import {validateRequestConfig} from "@/shared/_utils/schema/validators/validateRequestConfig";
@@ -54,10 +54,16 @@ const routes: CRUDRoute<RoleTypeSchemaFields>[] = [
         handler: findById
     },
     {
-        /** Partial update of role attributes (e.g., changing the role name or department). */
+        /** Update of role attributes; optional fields left out of the body (e.g. an emptied description) are unset. */
         path: `/item/:_id`,
         method: "patch",
-        middleware: [isAuth, isAdmin, validateRequestConfig({schema: IDRouteConfigSchema}), validateZodSchema(RoleTypeInputSchema)],
+        middleware: [
+            isAuth,
+            isAdmin,
+            validateRequestConfig({schema: IDRouteConfigSchema}),
+            validateZodSchema(RoleTypeInputSchema),
+            buildUnsetFields({model: RoleTypeModel, keys: ["description"]}),
+        ],
         handler: update
     },
     {
