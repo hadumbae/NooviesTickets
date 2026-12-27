@@ -72,7 +72,7 @@ const routes: CRUDRoute<MovieSchemaFields>[] = [
             isAdmin,
             validateRequestConfig({schema: IDRouteConfigSchema}),
             validateZodSchema(MovieInputSchema),
-            buildUnsetFields({model: MovieModel, keys: ["originalTitle", "releaseDate", "trailerURL"]}),
+            buildUnsetFields({model: MovieModel, keys: ["originalTitle", "tagline", "releaseDate", "trailerURL"]}),
         ],
         handler: update
     },

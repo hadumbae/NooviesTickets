@@ -31,10 +31,10 @@ describe("buildUnsetFields", () => {
     });
 
     it("never unsets a field that isn't listed, even if the body leaves it out", () => {
-        const movie = buildUnsetFields({model: MovieModel, keys: ["originalTitle", "releaseDate", "trailerURL"]});
+        const movie = buildUnsetFields({model: MovieModel, keys: ["originalTitle", "tagline", "releaseDate", "trailerURL"]});
         const unset = unsetFor(movie, {title: "Placeholder"});
 
-        expect(unset).toEqual({originalTitle: 1, releaseDate: 1, trailerURL: 1});
+        expect(unset).toEqual({originalTitle: 1, tagline: 1, releaseDate: 1, trailerURL: 1});
         expect(unset).not.toHaveProperty("posterImage");
         expect(unset).not.toHaveProperty("isAvailable");
     });
