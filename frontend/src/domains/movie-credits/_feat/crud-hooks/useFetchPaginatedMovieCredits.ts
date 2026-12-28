@@ -22,7 +22,7 @@ export function useFetchPaginatedMovieCredits<TData = unknown>(
     });
 
     return useQuery({
-        queryKey: MovieCreditCRUDQueryKeys.paginated({...queries, ...config}),
+        queryKey: MovieCreditCRUDQueryKeys.paginated({page, perPage, ...queries, ...config}),
         queryFn: fetchPaginatedCredits,
         ...useQueryOptionsDefaults(options),
     });

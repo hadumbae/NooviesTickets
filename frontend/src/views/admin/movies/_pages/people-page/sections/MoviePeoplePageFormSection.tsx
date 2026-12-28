@@ -29,7 +29,11 @@ export function MoviePeoplePageFormSection(
             <TextCollapsible triggerText="Form" defaultOpen={isDesktop} className="py-2">
                 <Card>
                     <CardContent className="p-4">
-                        <MovieCreditForm resetOnSuccess={true} presetValues={{department, movie: movieID}}>
+                        <MovieCreditForm
+                            successMessage="Created."
+                            resetOnSuccess={true}
+                            presetValues={{department, movie: movieID}}
+                        >
                             <div className="space-y-4">
                                 <MovieCreditFormView hideFields={{department: true, movie: true}}/>
                                 <MovieCreditFormActions/>

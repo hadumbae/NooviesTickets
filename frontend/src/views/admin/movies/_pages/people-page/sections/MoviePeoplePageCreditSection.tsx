@@ -3,6 +3,7 @@
  */
 
 import {ReactElement} from "react";
+import {Loader2} from "lucide-react";
 import {cn} from "@/shared/_feat";
 import {PaginatedItems} from "@/shared/_types";
 import {generatePaginationSchema, ObjectIdString} from "@noovies-tickets/common";
@@ -37,9 +38,15 @@ export function MoviePeoplePageCreditSection(
         config: {populate: true, virtuals: true},
     });
 
+    // True while a refetch runs over data already on screen: after a create, edit or delete, or a page change.
+    const isRefreshing = query.isFetching && !query.isPending;
+
     return (
         <section className={cn("space-y-4", className)}>
-            <PageSectionHeader text="Credits"/>
+            <div className="flex items-center gap-2">
+                <PageSectionHeader text="Credits"/>
+                {isRefreshing && <Loader2 aria-label="Loading credits" className="h-4 w-4 animate-spin text-muted-foreground"/>}
+            </div>
 
             <QueryDataLoader query={query}>
                 {({totalItems, items: credits}: PaginatedItems<MovieCreditDetails>) => {
@@ -53,7 +60,10 @@ export function MoviePeoplePageCreditSection(
                     }
 
                     return (
-                        <div className="space-y-5">
+                        <div
+                            aria-busy={isRefreshing}
+                            className={cn("space-y-5 transition-opacity", isRefreshing && "opacity-50 pointer-events-none")}
+                        >
                             <div className="grid grid-cols-1 gap-2">
                                 {credits.map((credit) => (
                                     credit.department === "CREW"

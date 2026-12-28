@@ -4,7 +4,7 @@
 
 import {ReactElement, useEffect, useRef} from "react";
 import {RoleTypeDepartmentRadioGroup, RoleTypeFormSelect} from "@/views/admin/role-types";
-import {HookFormInput} from "@/views/shared/_feat";
+import {HookFormInput, HookFormTextArea} from "@/views/shared/_feat";
 import {useFormContext} from "react-hook-form";
 import {cn, createFormFieldConfig, FormViewProps, useBaseFormContext} from "@/shared/_feat";
 import {ConditionalRenderConfig} from "@/shared/_types/form/HookFormFieldsetConfigTypes.ts";
@@ -13,7 +13,7 @@ import {MovieCreditFormValues} from "@/domains/movie-credits";
 import {PersonFormSelect} from "@/views/admin/persons/_feat/form-inputs/PersonFormSelect.tsx";
 
 /**
- * Fieldset containing inputs for person, role type, and credit display names.
+ * Fieldset containing inputs for person, role type, credit display names, and notes.
  */
 export function MovieCreditFormDetailsFieldset(
     {className, disableFields, hideFields}: FormViewProps<MovieCreditFormValues>
@@ -77,6 +77,14 @@ export function MovieCreditFormDetailsFieldset(
                 control={control}
                 type="text"
                 description="Name in credits."
+            />
+        }),
+        field({
+            key: "notes",
+            element: <HookFormTextArea
+                name="notes"
+                label="Notes"
+                description="Any other details about this credit. Up to 1000 characters."
             />
         }),
     ]
