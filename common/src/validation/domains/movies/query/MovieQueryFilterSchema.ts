@@ -18,8 +18,8 @@ export const MovieQueryFilterSchema = z.object({
     originalTitle: preprocessOptionalField(TrimmedStringSchema),
     releaseDate: preprocessOptionalField(DateOnlyStringSchema),
 
-    isReleased: preprocessToBoolean(BooleanValueSchema.optional()).optional(),
-    isAvailable: preprocessToBoolean(BooleanValueSchema.optional()).optional(),
+    isReleased: preprocessOptionalField(preprocessToBoolean(BooleanValueSchema)),
+    isAvailable: preprocessOptionalField(preprocessToBoolean(BooleanValueSchema)),
     country: preprocessOptionalField(ISO3166Alpha2CountryCodeSchema),
 });
 

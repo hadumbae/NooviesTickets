@@ -6,7 +6,7 @@ import {ReactElement} from 'react';
 import {useFormContext} from "react-hook-form";
 import {cn, createFormFieldConfig, FormViewProps, renderFields} from "@/shared/_feat";
 import {MovieQueryOptionsFormValues} from "@/domains/movies/_feat/submit-queries/MovieQueryOptionsFormValues.ts";
-import {HookFormCheckbox, HookFormInput} from "@/views/shared/_feat";
+import {HookFormBooleanToggle, HookFormInput} from "@/views/shared/_feat";
 import {HookFormSelect} from "@/views/shared/_comp";
 import {ISO3166Alpha2CountryOptions} from "@/shared/_const";
 import {LabelledFormInput} from "@/views/admin/movies/_comp/form-display/LabelledFormInput.tsx";
@@ -40,11 +40,11 @@ export function MovieIndexQueryOptionsFormFilterFieldset(
         }),
         field({
             key: "isReleased",
-            element: <HookFormCheckbox name="isReleased" label="Is Released"/>
+            element: <HookFormBooleanToggle name="isReleased" label="Is Released"/>
         }),
         field({
             key: "isAvailable",
-            element: <HookFormCheckbox name="isAvailable" label="Is Available"/>
+            element: <HookFormBooleanToggle name="isAvailable" label="Is Available"/>
         }),
     ];
 
