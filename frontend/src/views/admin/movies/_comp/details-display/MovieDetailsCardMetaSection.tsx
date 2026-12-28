@@ -19,7 +19,7 @@ type SectionProps = {
 
 /** Renders a section containing movie details such as title, genres, runtime, and origin. */
 export function MovieDetailsCardMetaSection(
-    {movie: {title, originalTitle, originalLanguage, country, runtime, genres, bannerImage}}: SectionProps
+    {movie: {title, originalTitle, tagline, originalLanguage, country, runtime, genres, bannerImage}}: SectionProps
 ): ReactElement {
     const movieDuration = formatMovieRuntime(runtime);
     const countryName = ISO3166Alpha2CountryLabelMap[country] ?? country?.toUpperCase() ?? "Unknown";
@@ -38,6 +38,7 @@ export function MovieDetailsCardMetaSection(
 
             <LabelContentList classNames={{list: "gap-x-10", content: "truncate"}} items={[
                 {key: "origTitle", label: "Original Title", content: originalTitle ?? title},
+                {key: "tagline", label: "Tagline", content: tagline || <NoneSpan/>},
                 {key: "genres", label: "Genres", content: genreBadges},
                 {key: "runtime", label: "Runtime", content: movieDuration},
                 {key: "country", label: "Country", content: countryName},

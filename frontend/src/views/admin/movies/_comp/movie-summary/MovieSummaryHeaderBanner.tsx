@@ -39,7 +39,7 @@ export function MovieSummaryHeaderBanner(
                 </div>
 
                 <div className="space-y-1 flex flex-col justify-center">
-                    <p className="page-description italic">"{tagline}"</p>
+                    {tagline && <p className="page-description italic">"{tagline}"</p>}
                     <MovieMetaGenreBadges genres={genres}/>
                 </div>
             </div>
