@@ -4,7 +4,7 @@
  */
 
 import {z} from "zod";
-import {BooleanValueSchema, URLStringSchema, UTCDateOnlySchema, ISO6391LanguageCodeSchema, ISO3166Alpha2CountryCodeSchema} from "@noovies-tickets/common";
+import {BooleanValueSchema, MovieTrailerURLSchema, UTCDateOnlySchema, ISO6391LanguageCodeSchema, ISO3166Alpha2CountryCodeSchema} from "@noovies-tickets/common";
 import {MovieTitleSchema} from "@/domains/movies/_feat/validate-submit/MovieTitleSchema";
 import {MovieTaglineSchema} from "@/domains/movies/_feat/validate-submit/MovieTaglineSchema";
 import {MovieSynopsisSchema} from "@/domains/movies/_feat/validate-submit/MovieSynopsisSchema";
@@ -26,7 +26,7 @@ export const MovieInputBaseSchema = z.object({
     country: ISO3166Alpha2CountryCodeSchema,
     languages: MovieLanguagesSchema,
     subtitles: MovieLanguagesSchema,
-    trailerURL: URLStringSchema.optional().nullable(),
+    trailerURL: MovieTrailerURLSchema,
     isAvailable: BooleanValueSchema.optional(),
 });
 

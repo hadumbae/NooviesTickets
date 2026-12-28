@@ -4,7 +4,7 @@
 
 import {Schema} from "mongoose";
 import {CloudinaryImageSchema} from "@/shared/_models/cloudinary-image/CloudinaryImage.js";
-import {ISO6391CodeConstant, ISO3166Alpha2CodeConstant, URLStringSchema} from "@noovies-tickets/common";
+import {ISO6391CodeConstant, ISO3166Alpha2CodeConstant, WebURLStringSchema} from "@noovies-tickets/common";
 import type {MovieSchemaFields} from "@/domains/movies/_models/movie/Movie.types.js";
 
 /** Mongoose schema for the Movie entity. */
@@ -137,7 +137,7 @@ export const MovieSchema: Schema<MovieSchemaFields> = new Schema<MovieSchemaFiel
             validator: (urlString) => {
                 if (urlString === undefined || urlString === null) return true;
                 if (urlString === "") return false;
-                return URLStringSchema.safeParse(urlString).success;
+                return WebURLStringSchema.safeParse(urlString).success;
             },
         },
     },

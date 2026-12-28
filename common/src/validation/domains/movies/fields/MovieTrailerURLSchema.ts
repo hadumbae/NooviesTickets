@@ -3,10 +3,10 @@
  */
 
 import {z} from "zod";
-import {URLStringSchema} from "../../../schema/strings/URLStringSchema";
+import {WebURLStringSchema} from "../../../schema/strings/WebURLStringSchema";
 
 /** Zod schema for an optional and nullable movie trailer URL string. */
-export const MovieTrailerURLSchema = URLStringSchema.optional().nullable();
+export const MovieTrailerURLSchema = WebURLStringSchema.optional().nullable();
 
 /** Type definition for a movie trailer URL. */
 export type MovieTrailerURL = z.infer<typeof MovieTrailerURLSchema>;
