@@ -11,6 +11,7 @@ const validTasks: SchemaTestTask<typeof TheatreSeatLabelSchema>[] = [
             generateAlphanumericString(1),
             generateAlphanumericString(10),
             generateAlphanumericString(25),
+            generateAlphanumericString(50),
         ],
     },
 ];
@@ -33,8 +34,7 @@ const invalidTasks: SchemaTestTask<typeof TheatreSeatLabelSchema>[] = [
         success: false,
         description: "seat labels too long",
         values: [
-            generateAlphanumericString(26),
-            generateAlphanumericString(50),
+            generateAlphanumericString(51),
             generateAlphanumericString(100),
         ],
         callback: ({success, error}) => {
@@ -42,7 +42,7 @@ const invalidTasks: SchemaTestTask<typeof TheatreSeatLabelSchema>[] = [
                 const {issues} = error;
 
                 expect(issues).toHaveLength(1);
-                expect(issues[0].message).toBe("Max. 25 Chars");
+                expect(issues[0].message).toBe("Max. 50 Chars");
             }
         }
     },

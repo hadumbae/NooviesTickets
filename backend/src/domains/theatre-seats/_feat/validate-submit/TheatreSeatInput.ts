@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import {BooleanValueSchema, NonEmptyStringSchema, PositiveIntegerSchema, NonNegativeNumberSchema, TheatreSeatLayoutTypeSchema} from "@noovies-tickets/common";
 import { ObjectIdStringSchema } from "@/shared/_schema/mongoose/ObjectIdStringSchema";
-import {TheatreSeatTypeSchema} from "@noovies-tickets/common";
+import {TheatreSeatLabelSchema, TheatreSeatTypeSchema} from "@noovies-tickets/common";
 
 /**
  * Common properties shared across all grid elements in a theatre screen layout.
@@ -41,7 +41,7 @@ export const TheatreSeatInputSeatingSchema = TheatreSeatInputBaseSchema.extend({
     layoutType: z.literal("SEAT"),
     seatType: TheatreSeatTypeSchema,
     seatNumber: PositiveIntegerSchema,
-    seatLabel: NonEmptyStringSchema.max(50, "Must be 50 characters or less").optional(),
+    seatLabel: TheatreSeatLabelSchema.optional(),
     isAvailable: BooleanValueSchema,
     priceMultiplier: NonNegativeNumberSchema,
 });
