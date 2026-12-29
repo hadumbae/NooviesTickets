@@ -4,7 +4,7 @@
  */
 
 import { z } from 'zod';
-import {BooleanValueSchema, NonEmptyStringSchema, PositiveNumberSchema, NonNegativeNumberSchema, TheatreSeatLayoutTypeSchema} from "@noovies-tickets/common";
+import {BooleanValueSchema, NonEmptyStringSchema, PositiveIntegerSchema, NonNegativeNumberSchema, TheatreSeatLayoutTypeSchema} from "@noovies-tickets/common";
 import { ObjectIdStringSchema } from "@/shared/_schema/mongoose/ObjectIdStringSchema";
 import {TheatreSeatTypeSchema} from "@noovies-tickets/common";
 
@@ -15,8 +15,8 @@ export const TheatreSeatInputBaseSchema = z.object({
     theatre: ObjectIdStringSchema,
     screen: ObjectIdStringSchema,
     row: NonEmptyStringSchema.max(10, "Must be 10 characters or less."),
-    x: PositiveNumberSchema,
-    y: PositiveNumberSchema,
+    x: PositiveIntegerSchema,
+    y: PositiveIntegerSchema,
     layoutType: TheatreSeatLayoutTypeSchema,
 });
 
@@ -40,7 +40,7 @@ export const TheatreSeatInputStairSchema = TheatreSeatInputBaseSchema.extend({
 export const TheatreSeatInputSeatingSchema = TheatreSeatInputBaseSchema.extend({
     layoutType: z.literal("SEAT"),
     seatType: TheatreSeatTypeSchema,
-    seatNumber: NonNegativeNumberSchema,
+    seatNumber: PositiveIntegerSchema,
     seatLabel: NonEmptyStringSchema.max(50, "Must be 50 characters or less").optional(),
     isAvailable: BooleanValueSchema,
     priceMultiplier: NonNegativeNumberSchema,

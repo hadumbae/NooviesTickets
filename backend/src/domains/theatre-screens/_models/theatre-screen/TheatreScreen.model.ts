@@ -10,7 +10,6 @@ import {TheatreScreenSchema} from "./TheatreScreen.schema";
 
 import "./TheatreScreen.virtuals";
 import "./TheatreScreen.hooks";
-import "./TheatreScreen.indexes";
 
 /**
  * The TheatreScreen Model.
