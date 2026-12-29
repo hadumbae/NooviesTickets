@@ -7,18 +7,7 @@
  * including screen, seat, and upcoming showing counts.
  */
 export const TheatreVirtualPopulationPaths = [
-    {
-        path: "screenCount",
-    },
-    {
-        path: "seatCount",
-    },
-    {
-        path: "futureShowingCount",
-        match: {
-            startTime: {
-                $gte: new Date()
-            },
-        }
-    },
+    {path: "screenCount"},
+    {path: "seatCount"},
+    {path: "futureShowingCount"},
 ];

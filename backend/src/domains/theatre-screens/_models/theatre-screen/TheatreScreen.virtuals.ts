@@ -6,6 +6,7 @@
 
 import {TheatreScreenSchema} from "./TheatreScreen.schema";
 import mongooseLeanVirtuals from "mongoose-lean-virtuals";
+import {buildFutureShowingMatch} from "@/domains/showings/_feat/future-showings/FutureShowingFilters";
 
 /**
  * Virtual: futureShowingCount
@@ -15,10 +16,7 @@ TheatreScreenSchema.virtual("futureShowingCount", {
     localField: "_id",
     foreignField: "screen",
     count: true,
-    match: {
-        status: {$in: ["SCHEDULED", "SOLD_OUT"]},
-        startTime: {$gte: new Date()},
-    },
+    match: buildFutureShowingMatch,
 });
 
 /**

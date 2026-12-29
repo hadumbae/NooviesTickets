@@ -5,6 +5,7 @@
 
 import {TheatreSchema} from "./Theatre.schema";
 import mongooseLeanVirtuals from "mongoose-lean-virtuals";
+import {buildFutureShowingMatch} from "@/domains/showings/_feat/future-showings/FutureShowingFilters";
 
 /**
  * Virtual: screenCount
@@ -34,6 +35,7 @@ TheatreSchema.virtual("futureShowingCount", {
     localField: "_id",
     foreignField: "theatre",
     count: true,
+    match: buildFutureShowingMatch,
 });
 
 /**

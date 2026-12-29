@@ -17,7 +17,6 @@ import type { TheatreScreenSchemaFields } from "./TheatreScreen.types";
 
 import {ShowingModel} from "@/domains/showings/_models/showing/Showing.model";
 import {generateSlug} from "@noovies-tickets/common";
-import {TheatreModel} from "@/domains/theatres/_models/theatre";
 import {TheatreSeatModel} from "@/domains/theatre-seats/_models";
 
 /**
@@ -52,8 +51,6 @@ TheatreScreenSchema.pre(
     ["find", "findOne", "findOneAndUpdate"],
     { document: false, query: true },
     function (this: Query<any, TheatreScreenSchemaFields>, next: () => void) {
-        const currentDate = new Date();
-
         const hasVirtuals =
             typeof this._mongooseOptions.lean === "object" &&
             this._mongooseOptions.lean.virtuals === true;
@@ -61,10 +58,7 @@ TheatreScreenSchema.pre(
         if (hasVirtuals) {
             this.populate([
                 { path: "seatCount" },
-                {
-                    path: "futureShowingCount",
-                    match: { startTime: { $gte: currentDate } },
-                },
+                { path: "futureShowingCount" },
             ]);
         }
 
@@ -84,10 +78,6 @@ TheatreScreenSchema.post(
     { document: true, query: false },
     async function (this: HydratedDocument<TheatreScreenSchemaFields>) {
         await Promise.all([
-            TheatreModel.updateMany(
-                { screens: this._id },
-                { $pull: { screens: this._id } },
-            ),
             TheatreSeatModel.deleteMany({ screen: this._id }),
             ShowingModel.deleteMany({ screen: this._id }),
         ]);
@@ -109,10 +99,6 @@ TheatreScreenSchema.post(
         if (!_id) return;
 
         await Promise.all([
-            TheatreModel.updateMany(
-                { screens: _id },
-                { $pull: { screens: _id } },
-            ),
             TheatreSeatModel.deleteMany({ screen: _id }),
             ShowingModel.deleteMany({ screen: _id }),
         ]);

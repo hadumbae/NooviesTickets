@@ -7,3 +7,4 @@ export * from "./fetch-showings";
 export * from "./query-population";
 export * from "./validate-query";
 export * from "./validate-submit";
+export * from "./future-showings";

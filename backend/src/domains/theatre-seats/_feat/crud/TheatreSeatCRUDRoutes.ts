@@ -15,6 +15,7 @@ import asyncHandler from "@/shared/_utils/handlers/asyncHandler";
 import {aggregate} from "@/shared/_feat/generic-aggregate";
 import {TheatreSeatInputSchema} from "@/domains/theatre-seats/_feat/validate-submit";
 import {TheatreSeatModel, type TheatreSeatSchemaFields} from "@/domains/theatre-seats/_models";
+import {handleDuplicateIndex} from "@/domains/theatre-seats/_models/TheatreSeat.handlers";
 import {
     TheatreSeatQueryMatchStageSchema,
     TheatreSeatQuerySortStageSchema
@@ -91,6 +92,7 @@ const router: Router = buildCRUDRoutes<TheatreSeatSchemaFields>({
     model: TheatreSeatModel,
     routes: routes,
     populatePaths: ["screen", "theatre"],
+    onDuplicateIndex: handleDuplicateIndex,
 });
 
 /** Custom aggregation endpoint for complex queries and data reporting. */

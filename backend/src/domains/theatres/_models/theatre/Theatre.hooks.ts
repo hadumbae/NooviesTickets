@@ -39,12 +39,10 @@ TheatreSchema.pre(
             (options.lean as any).virtuals === true;
 
         if (hasVirtuals) {
-            const currentDate = new Date();
-
             this.populate([
                 {path: "screenCount"},
                 {path: "seatCount"},
-                {path: "futureShowingCount", match: {startTime: {$gte: currentDate}}},
+                {path: "futureShowingCount"},
             ]);
         }
         next();

@@ -4,8 +4,8 @@
  */
 
 
-
 import type {VirtualPipelineStages} from "@/shared/_types";
+import {FutureShowingMatchStage} from "@/domains/showings/_feat/future-showings/FutureShowingFilters";
 
 /**
  * Computes derived screen metrics from related collections.
@@ -29,14 +29,7 @@ export const TheatreScreenVirtualPipelines: VirtualPipelineStages = [
             localField: "_id",
             foreignField: "screen",
             as: "vpShowings",
-            pipeline: [
-                {
-                    $match: {
-                        status: {$in: ["SCHEDULED", "SOLD_OUT"]},
-                        startTime: {$gte: new Date()},
-                    }
-                }
-            ],
+            pipeline: [FutureShowingMatchStage],
         },
     },
     {

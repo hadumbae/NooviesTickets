@@ -5,6 +5,7 @@
  */
 
 import type {PipelineStage} from "mongoose";
+import {FutureShowingMatchStage} from "@/domains/showings/_feat/future-showings/FutureShowingFilters";
 
 /**
  * Aggregation stages for calculating Theatre virtual counts.
@@ -35,12 +36,7 @@ export const TheatreVirtualPipelines: PipelineStage[] = [
             foreignField: "theatre",
             as: "tempShowings",
             pipeline: [
-                {
-                    $match: {
-                        status: {$in: ["SCHEDULED", "SOLD_OUT", "RUNNING"]},
-                        startTime: {$gt: new Date()},
-                    },
-                },
+                FutureShowingMatchStage,
                 {$project: {_id: 1}}
             ],
         }
