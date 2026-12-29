@@ -2,22 +2,18 @@
  * @fileoverview Zod validation schema for theatre snapshot input data.
  */
 
-import { z } from "zod";
-import {NonEmptyStringSchema, IANATimezoneSchema, ISO3166Alpha2CountryCodeSchema} from "@noovies-tickets/common";
+import {z} from "zod";
+import {LocationSchema, NonEmptyStringSchema} from "@noovies-tickets/common";
 
 /**
- * Validates the administrative input required to generate a point-in-time theatre snapshot.
- * Enforces strict character limits and standardized formats for country codes and timezones.
+ * Validates the data used to build a point-in-time theatre snapshot: the
+ * theatre's name plus its location, flattened.
  */
-export const TheatreSnapshotInputSchema = z.object({
-    name: NonEmptyStringSchema.max(255, "Must be 255 characters or less."),
-    street: NonEmptyStringSchema.max(2000, { message: "Must be 2000 characters or less." }).optional(),
-    city: NonEmptyStringSchema.max(500, { message: "Must be 500 characters or less." }),
-    state: NonEmptyStringSchema.max(500, { message: "Must be 500 characters or less." }).optional(),
-    country: ISO3166Alpha2CountryCodeSchema,
-    postalCode: NonEmptyStringSchema.optional(),
-    timezone: IANATimezoneSchema,
-});
+export const TheatreSnapshotInputSchema = LocationSchema
+    .omit({coordinates: true})
+    .extend({
+        name: NonEmptyStringSchema.max(255, "Must be 255 characters or less."),
+    });
 
 /**
  * Type definition for theatre snapshot input, inferred from the validation schema.

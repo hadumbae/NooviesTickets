@@ -21,15 +21,6 @@ export const TheatreSchema = new Schema<TheatreSchemaFields>(
             required: [true, "Theatre name is required."],
         },
 
-        seatCapacity: {
-            type: Number,
-            default: 0,
-            validate: {
-                validator: Number.isInteger,
-                message: "Seat capacity must be a whole number.",
-            },
-        },
-
         slug: SlugSchemaTypeOptions,
 
         location: {

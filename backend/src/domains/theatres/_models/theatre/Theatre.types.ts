@@ -8,12 +8,11 @@ import type { BaseModelWithSlug } from "@/shared/_types/model/BaseModel";
 import type { ModelTimestamps } from "@/shared/_types/model/ModelTimestamps";
 import type { ShowingSchemaFields } from "@/domains/showings/_models/showing/Showing.types";
 
-/** * Structure of a Theatre document including branding, capacity, and location data.
+/** * Structure of a Theatre document including name and location data.
  */
 export type TheatreSchemaFields = BaseModelWithSlug & ModelTimestamps & {
     _id: Types.ObjectId;
     name: string;
-    seatCapacity: number;
     location: LocationSchemaFields;
     slug: string;
 }

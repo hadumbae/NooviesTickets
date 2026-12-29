@@ -6,7 +6,7 @@
 
 import {z} from "zod";
 import {TheatreScreenTypeSchema} from "@noovies-tickets/common";
-import {PositiveNumberSchema, NonEmptyStringSchema} from "@noovies-tickets/common";
+import {PositiveIntegerSchema, NonEmptyStringSchema} from "@noovies-tickets/common";
 import {ObjectIdSchema} from "@/shared/_schema/mongoose/ObjectIdSchema";
 
 /**
@@ -14,7 +14,7 @@ import {ObjectIdSchema} from "@/shared/_schema/mongoose/ObjectIdSchema";
  */
 export const TheatreScreenInputSchema = z.object({
     name: NonEmptyStringSchema.max(255, "Name must be 255 characters or less."),
-    capacity: PositiveNumberSchema.gt(0, "Capacity must be greater than 0"),
+    capacity: PositiveIntegerSchema,
     screenType: TheatreScreenTypeSchema,
     theatre: ObjectIdSchema,
 });

@@ -11,7 +11,6 @@ import {MongooseSortOrderSchema, preprocessOptionalField} from "@noovies-tickets
  */
 export const TheatreQueryMatchSortSchema = z.object({
     sortByName: preprocessOptionalField(MongooseSortOrderSchema),
-    sortBySeatCapacity: preprocessOptionalField(MongooseSortOrderSchema),
     sortByCity: preprocessOptionalField(MongooseSortOrderSchema),
     sortByState: preprocessOptionalField(MongooseSortOrderSchema),
     sortByCountry: preprocessOptionalField(MongooseSortOrderSchema),

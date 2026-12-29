@@ -10,7 +10,6 @@ import {filterNullishAttributes} from "@noovies-tickets/common";
 export const TheatreQueryMatchStageSchema = TheatreQueryMatchFilterSchema.transform(values => ({
     $match: filterNullishAttributes({
         name: values.name,
-        seatCapacity: values.seatCapacity,
         "location.street": values.street,
         "location.city": values.city,
         "location.state": values.state,

@@ -20,7 +20,6 @@ const {SubmitForm} = createForm<
     schema: TheatreFormSchema,
     defaultValues: {
         name: "",
-        seatCapacity: "",
         location: {
             street: "",
             city: "",

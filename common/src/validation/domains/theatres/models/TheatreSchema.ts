@@ -3,18 +3,17 @@
  */
 
 import {z} from "zod";
-import {TheatreNameSchema, TheatreSeatCapacitySchema} from "../fields";
+import {TheatreNameSchema} from "../fields";
 import {SlugStringSchema} from "../../../schema/additional-strings/slug-strings/SlugString";
 import {LocationSchema} from "../../../schema/location/LocationSchema";
 import {BaseModelDTOSchema} from "../../../schema/model/BaseModelDTOSchema";
 
 /**
- * Validates the core theatre model including identification, naming, location, and capacity metrics.
+ * Validates the core theatre model including identification, naming and location.
  */
 export const TheatreSchema = BaseModelDTOSchema.extend({
     name: TheatreNameSchema,
     location: LocationSchema,
-    seatCapacity: TheatreSeatCapacitySchema,
     slug: SlugStringSchema.readonly(),
 });
 

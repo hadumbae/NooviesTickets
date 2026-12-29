@@ -8,7 +8,6 @@ import {MongooseSortOrderSchema, preprocessOptionalField} from "@noovies-tickets
 /** Zod schema defining sorting parameters for theatre queries. */
 export const TheatreQueryMatchSortSchema = z.object({
     sortByName: preprocessOptionalField(MongooseSortOrderSchema),
-    sortBySeatCapacity: preprocessOptionalField(MongooseSortOrderSchema),
     sortByCity: preprocessOptionalField(MongooseSortOrderSchema),
     sortByState: preprocessOptionalField(MongooseSortOrderSchema),
     sortByCountry: preprocessOptionalField(MongooseSortOrderSchema),

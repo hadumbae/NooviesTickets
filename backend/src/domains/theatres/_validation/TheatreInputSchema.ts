@@ -3,15 +3,14 @@
  */
 
 import { z } from "zod";
-import {LocationSchema, NonEmptyStringSchema, NonNegativeNumberSchema} from "@noovies-tickets/common";
+import {LocationSchema, NonEmptyStringSchema} from "@noovies-tickets/common";
 
 /**
  * Zod validation schema for creating or updating a theatre.
- * Enforces constraints on name length, non-negative capacity, and geographic location data.
+ * Enforces constraints on name length and geographic location data.
  */
 export const TheatreInputSchema = z.object({
     name: NonEmptyStringSchema.max(255, "Must be 255 characters or less."),
-    seatCapacity: NonNegativeNumberSchema,
     location: LocationSchema,
 });
 

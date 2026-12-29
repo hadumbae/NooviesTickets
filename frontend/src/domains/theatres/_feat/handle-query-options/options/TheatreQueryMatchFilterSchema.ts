@@ -6,11 +6,9 @@ import {z} from "zod";
 import {
     CityStringSchema,
     IDStringSchema,
-    NumberValueSchema,
     IANATimezoneSchema,
     PostalCodeSchema,
     preprocessOptionalField,
-    preprocessToNumber,
     ISO3166Alpha2CountryCodeSchema,
     StateStringSchema,
     StreetStringSchema,
@@ -21,7 +19,6 @@ import {
 export const TheatreQueryMatchFilterSchema = z.object({
     _id: preprocessOptionalField(IDStringSchema),
     name: preprocessOptionalField(TheatreNameSchema),
-    seatCapacity: preprocessToNumber(NumberValueSchema.optional()).optional(),
     street: preprocessOptionalField(StreetStringSchema),
     city: preprocessOptionalField(CityStringSchema),
     state: preprocessOptionalField(StateStringSchema),

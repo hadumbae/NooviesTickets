@@ -9,10 +9,8 @@ import {URLParamRegexPatternSchema} from "@/shared/_feat/parse-query-string/URLP
 import {
     IANATimezoneSchema,
     ISO3166Alpha2CountryCodeSchema,
-    NonNegativeNumberSchema,
     PostalCodeSchema,
     preprocessOptionalField,
-    preprocessToNumber
 } from "@noovies-tickets/common";
 
 /**
@@ -21,7 +19,6 @@ import {
 export const TheatreQueryMatchFilterSchema = z.object({
     _id: preprocessOptionalField(ObjectIdSchema),
     name: URLParamRegexPatternSchema,
-    seatCapacity: preprocessToNumber(NonNegativeNumberSchema.optional()).optional(),
     street: URLParamRegexPatternSchema,
     city: URLParamRegexPatternSchema,
     state: URLParamRegexPatternSchema,

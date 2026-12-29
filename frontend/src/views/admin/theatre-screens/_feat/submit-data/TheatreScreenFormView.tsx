@@ -49,7 +49,7 @@ export function TheatreScreenFormView(
                     disabled={isPending || disableFields?.capacity}
                     control={control}
                     type="number"
-                    min={0}
+                    min={1}
                 />
             }
 

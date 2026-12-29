@@ -1,5 +1,5 @@
 /**
- * @fileoverview Fieldset containing the core identity and capacity fields for a Theatre form.
+ * @fileoverview Fieldset containing the core identity fields for a Theatre form.
  */
 
 import {ReactElement} from "react";
@@ -11,7 +11,10 @@ import {FormFieldsetProps} from "@/shared/_feat/submit-data/formTypes.ts";
 import {TheatreFormValues} from "@/domains/theatres/_feat/submit-data";
 
 /**
- * Renders form fields for a theatre's name and seat capacity.
+ * Renders form fields for a theatre's name.
+ *
+ * Seat capacity is not entered here: it is the sum of the theatre's screen
+ * capacities, kept up to date by the API.
  */
 export function TheatreSubmitFormDetailsFieldset(
     {disableFields, hideFields, className}: FormFieldsetProps<TheatreFormValues>
@@ -36,17 +39,6 @@ export function TheatreSubmitFormDetailsFieldset(
                     />
                 }
 
-                {
-                    !hideFields?.seatCapacity &&
-                    <HookFormInput
-                        name="seatCapacity"
-                        label="Number Of Seats (Capacity)"
-                        type="number"
-                        min={0}
-                        control={control}
-                        disabled={disableFields?.seatCapacity}
-                    />
-                }
             </div>
         </fieldset>
     );

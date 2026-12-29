@@ -3,7 +3,7 @@
 
 import {z} from "zod";
 import {LocationFormSchema} from "@/shared/_models/location-form/LocationFormSchema.ts";
-import {IDStringSchema, TheatreNameSchema, TheatreSeatCapacitySchema} from "@noovies-tickets/common";
+import {IDStringSchema, TheatreNameSchema} from "@noovies-tickets/common";
 import {AnyValues} from "@/shared/_types";
 
 /** Schema for validating and cleaning theatre form submissions. */
@@ -11,7 +11,6 @@ export const TheatreFormSchema = z.object({
     _id: IDStringSchema.readonly().optional(),
     name: TheatreNameSchema,
     location: LocationFormSchema,
-    seatCapacity: TheatreSeatCapacitySchema,
 });
 
 /** Validated and cleaned theatre form data inferred from the schema. */

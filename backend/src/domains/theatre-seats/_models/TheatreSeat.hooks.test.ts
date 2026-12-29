@@ -8,7 +8,7 @@ import {TheatreSeatModel} from "@/domains/theatre-seats/_models/TheatreSeat.mode
 // The ref check looks TheatreScreen up by name. A stub keeps the real model's
 // import chain (Showing, SeatMap, ...) out of this test.
 if (!mongoose.models.TheatreScreen) {
-    mongoose.model("TheatreScreen", new Schema({theatre: Schema.Types.ObjectId}));
+    mongoose.model("TheatreScreen", new Schema({theatre: Schema.Types.ObjectId, capacity: Number}));
 }
 
 const theatre = new Types.ObjectId();
@@ -36,7 +36,7 @@ describe("TheatreSeat hooks", () => {
 
     beforeEach(async () => {
         await mongoose.connection.db!.dropDatabase();
-        await mongoose.connection.collection("theatrescreens").insertOne({_id: screen, theatre});
+        await mongoose.connection.collection("theatrescreens").insertOne({_id: screen, theatre, capacity: 2});
     });
 
     describe("slug", () => {
@@ -86,6 +86,36 @@ describe("TheatreSeat hooks", () => {
             const doc = await TheatreSeatModel.create(seat());
             doc.theatre = otherTheatre;
             await expect(doc.save()).rejects.toBeInstanceOf(ValidationError);
+        });
+    });
+
+    describe("screen capacity", () => {
+        const aisle = (x: number) => seat({
+            layoutType: "AISLE", x, seatNumber: undefined, seatType: undefined,
+            isAvailable: undefined, priceMultiplier: undefined,
+        });
+
+        it("refuses a seat past the screen's capacity, but not aisles", async () => {
+            await TheatreSeatModel.create(seat({seatNumber: 1, x: 1}));
+            await TheatreSeatModel.create(seat({seatNumber: 2, x: 2}));
+            await expect(TheatreSeatModel.create(aisle(3))).resolves.toBeDefined();
+
+            const error = await TheatreSeatModel.create(seat({seatNumber: 3, x: 4})).catch(e => e);
+            expect(error).toBeInstanceOf(ValidationError);
+            expect(error.errors[0]).toMatchObject({path: ["screen"]});
+            expect(error.errors[0].message).toContain("2 of 2");
+        });
+
+        it("counts an aisle turned into a seat, and lets a full screen's seats be edited", async () => {
+            const first = await TheatreSeatModel.create(seat({seatNumber: 1, x: 1}));
+            await TheatreSeatModel.create(seat({seatNumber: 2, x: 2}));
+            const gap = await TheatreSeatModel.create(aisle(3));
+
+            first.priceMultiplier = 2;
+            await expect(first.save()).resolves.toBeDefined();
+
+            gap.set({layoutType: "SEAT", seatNumber: 3, seatType: "REGULAR", isAvailable: true, priceMultiplier: 1});
+            await expect(gap.save()).rejects.toBeInstanceOf(ValidationError);
         });
     });
 });

@@ -10,7 +10,6 @@ import {filterNullishAttributes} from "@noovies-tickets/common";
 export const TheatreQuerySortStageSchema = TheatreQueryMatchSortSchema.transform((values) => ({
     $sort: filterNullishAttributes({
         name: values.sortByName,
-        seatCapacity: values.sortBySeatCapacity,
         "location.city": values.sortByCity,
         "location.state": values.sortByState,
         "location.country": values.sortByCountry,

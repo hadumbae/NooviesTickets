@@ -9,6 +9,7 @@
  * - Automatic slug generation
  * - Conditional population of virtual fields on lean queries
  * - Cascading cleanup of dependent entities on deletion
+ * - Capacity: no lower than the seats already on the screen
  */
 
 import { TheatreScreenSchema } from "./TheatreScreen.schema";
@@ -16,7 +17,7 @@ import type { HydratedDocument, Query } from "mongoose";
 import type { TheatreScreenSchemaFields } from "./TheatreScreen.types";
 
 import {ShowingModel} from "@/domains/showings/_models/showing/Showing.model";
-import {generateSlug} from "@noovies-tickets/common";
+import {generateSlug, ValidationError} from "@noovies-tickets/common";
 import {TheatreSeatModel} from "@/domains/theatre-seats/_models";
 
 /**
@@ -24,6 +25,9 @@ import {TheatreSeatModel} from "@/domains/theatre-seats/_models";
  *
  * @description
  * Regenerates the screen slug whenever the screen name changes.
+ *
+ * Kept apart from the async capacity guard below on purpose: synchronous and
+ * async hooks stay in separate handlers.
  */
 TheatreScreenSchema.pre(
     "validate",
@@ -34,6 +38,34 @@ TheatreScreenSchema.pre(
         }
 
         next();
+    },
+);
+
+/**
+ * Capacity guard.
+ *
+ * Capacity is the screen's planned seat total, and seats can't be added past it
+ * (see TheatreSeat's hooks). Lowering it below the seats already there is refused.
+ */
+TheatreScreenSchema.pre(
+    "validate",
+    { document: true, query: false },
+    async function (this: HydratedDocument<TheatreScreenSchemaFields>): Promise<void> {
+        if (this.isNew || !this.isModified("capacity")) return;
+
+        const seatCount = await TheatreSeatModel.countDocuments({ screen: this._id, layoutType: "SEAT" });
+        if (this.capacity >= seatCount) return;
+
+        throw new ValidationError({
+            errorCode: "ERR_REQUEST_VALIDATION",
+            statusCode: 422,
+            message: "Capacity is lower than the seats on this screen.",
+            errors: [{
+                code: "custom",
+                path: ["capacity"],
+                message: `This screen already has ${seatCount} seats; remove some before lowering capacity below that.`,
+            }],
+        });
     },
 );
 

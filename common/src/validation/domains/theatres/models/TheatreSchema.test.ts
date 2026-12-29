@@ -11,7 +11,6 @@ const validTheatreOne: Theatre = {
         country: "US",
         timezone: "America/New_York",
     },
-    seatCapacity: 250,
     slug: generateSlug("Theatre 1"),
 };
 
@@ -26,7 +25,6 @@ const validTheatreTwo = {
         postalCode: "62704",
         timezone: "America/New_York",
     },
-    seatCapacity: "2500",
     slug: generateSlug("Theatre 2"),
 };
 
