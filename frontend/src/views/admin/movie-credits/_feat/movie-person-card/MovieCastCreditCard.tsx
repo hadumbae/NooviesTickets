@@ -65,7 +65,7 @@ export function MovieCastCreditCard(
                     <BooleanFlagLabelSpan label="Is Archive Footage?" flag={archiveFootage}/>
                 </section>
 
-                {notes && <TextQuote className="text-[10px]">{notes}</TextQuote>}
+                {notes && <TextQuote>{notes}</TextQuote>}
             </CardContent>
         </Card>
     );

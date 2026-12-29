@@ -38,7 +38,7 @@ export function MovieCrewCreditCard(
                     {key: "creditAs", label: "Credited As", content: creditName},
                 ]}/>
 
-                {notes && <TextQuote className="text-[10px]">{notes}</TextQuote>}
+                {notes && <TextQuote>{notes}</TextQuote>}
             </CardContent>
         </Card>
     );
