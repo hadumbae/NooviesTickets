@@ -12,13 +12,14 @@
  * - Capacity: no lower than the seats already on the screen
  */
 
-import { TheatreScreenSchema } from "./TheatreScreen.schema";
-import type { HydratedDocument, Query } from "mongoose";
-import type { TheatreScreenSchemaFields } from "./TheatreScreen.types";
+import {TheatreScreenSchema} from "./TheatreScreen.schema";
+import type {HydratedDocument, Query} from "mongoose";
+import type {TheatreScreenSchemaFields} from "./TheatreScreen.types";
 
 import {ShowingModel} from "@/domains/showings/_models/showing/Showing.model";
 import {generateSlug, ValidationError} from "@noovies-tickets/common";
 import {TheatreSeatModel} from "@/domains/theatre-seats/_models";
+import {assertNoLiveReservations} from "@/domains/showings/_feat/delete-guards/assertNoLiveReservations";
 
 /**
  * Document-level validation hook.
@@ -31,7 +32,7 @@ import {TheatreSeatModel} from "@/domains/theatre-seats/_models";
  */
 TheatreScreenSchema.pre(
     "validate",
-    { document: true, query: false },
+    {document: true, query: false},
     function (this: HydratedDocument<TheatreScreenSchemaFields>, next: () => void): void {
         if (this.isModified("name")) {
             this.slug = generateSlug(this.name);
@@ -49,11 +50,11 @@ TheatreScreenSchema.pre(
  */
 TheatreScreenSchema.pre(
     "validate",
-    { document: true, query: false },
+    {document: true, query: false},
     async function (this: HydratedDocument<TheatreScreenSchemaFields>): Promise<void> {
         if (this.isNew || !this.isModified("capacity")) return;
 
-        const seatCount = await TheatreSeatModel.countDocuments({ screen: this._id, layoutType: "SEAT" });
+        const seatCount = await TheatreSeatModel.countDocuments({screen: this._id, layoutType: "SEAT"});
         if (this.capacity >= seatCount) return;
 
         throw new ValidationError({
@@ -81,7 +82,7 @@ TheatreScreenSchema.pre(
  */
 TheatreScreenSchema.pre(
     ["find", "findOne", "findOneAndUpdate"],
-    { document: false, query: true },
+    {document: false, query: true},
     function (this: Query<any, TheatreScreenSchemaFields>, next: () => void) {
         const hasVirtuals =
             typeof this._mongooseOptions.lean === "object" &&
@@ -89,14 +90,28 @@ TheatreScreenSchema.pre(
 
         if (hasVirtuals) {
             this.populate([
-                { path: "seatCount" },
-                { path: "futureShowingCount" },
+                {path: "seatCount"},
+                {path: "futureShowingCount"},
             ]);
         }
 
         next();
     },
 );
+
+/**
+ * Pre-deletion guard: refuses (409) if any of the screen's showings still has
+ * live reservations, before anything is deleted. Query deletes are only guarded
+ * when the filter has `_id`, matching the cascade below.
+ */
+TheatreScreenSchema.pre(
+    "deleteOne",
+    {document: true, query: false},
+    async function (this: HydratedDocument<TheatreScreenSchemaFields>) {
+        await assertNoLiveReservations({showingFilter: {screen: this._id}, subject: "This screen"});
+    },
+);
+
 
 /**
  * Document-level delete hook.
@@ -107,12 +122,23 @@ TheatreScreenSchema.pre(
  */
 TheatreScreenSchema.post(
     "deleteOne",
-    { document: true, query: false },
+    {document: true, query: false},
     async function (this: HydratedDocument<TheatreScreenSchemaFields>) {
         await Promise.all([
-            TheatreSeatModel.deleteMany({ screen: this._id }),
-            ShowingModel.deleteMany({ screen: this._id }),
+            TheatreSeatModel.deleteMany({screen: this._id}),
+            ShowingModel.deleteMany({screen: this._id}),
         ]);
+    },
+);
+
+TheatreScreenSchema.pre(
+    ["deleteOne", "deleteMany"],
+    {document: false, query: true},
+    async function (this: Query<any, TheatreScreenSchemaFields>) {
+        const {_id} = this.getFilter();
+        if (!_id) return;
+
+        await assertNoLiveReservations({showingFilter: {screen: _id}, subject: "This screen"});
     },
 );
 
@@ -125,14 +151,14 @@ TheatreScreenSchema.post(
  */
 TheatreScreenSchema.post(
     ["deleteOne", "deleteMany"],
-    { document: false, query: true },
+    {document: false, query: true},
     async function (this: Query<any, TheatreScreenSchemaFields>) {
-        const { _id } = this.getFilter();
+        const {_id} = this.getFilter();
         if (!_id) return;
 
         await Promise.all([
-            TheatreSeatModel.deleteMany({ screen: _id }),
-            ShowingModel.deleteMany({ screen: _id }),
+            TheatreSeatModel.deleteMany({screen: _id}),
+            ShowingModel.deleteMany({screen: _id}),
         ]);
     },
 );

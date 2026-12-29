@@ -11,6 +11,7 @@ import {ShowingModel} from "@/domains/showings/_models/showing/Showing.model";
 import type {TheatreSchemaFields} from "./Theatre.types";
 import {generateSlug} from "@noovies-tickets/common";
 import {TheatreSeatModel} from "@/domains/theatre-seats/_models";
+import {assertNoLiveReservations} from "@/domains/showings/_feat/delete-guards/assertNoLiveReservations";
 
 /**
  * Pre-validation Hook: Slug Synchronization
@@ -61,6 +62,30 @@ const performCascadeCleanup = async (theatreId: any) => {
         ShowingModel.deleteMany({theatre: theatreId}),
     ]);
 };
+
+/**
+ * Pre-deletion guard: refuses (409) if any of the theatre's showings still has
+ * live reservations, before anything is deleted. Query deletes are only guarded
+ * when the filter has `_id`, matching the cascade below.
+ */
+TheatreSchema.pre(
+    "deleteOne",
+    {document: true, query: false},
+    async function (this: HydratedDocument<TheatreSchemaFields>) {
+        await assertNoLiveReservations({showingFilter: {theatre: this._id}, subject: "This theatre"});
+    },
+);
+
+TheatreSchema.pre(
+    ["deleteOne", "deleteMany"],
+    {document: false, query: true},
+    async function (this: Query<any, TheatreSchemaFields>) {
+        const {_id} = this.getFilter();
+        if (!_id) return;
+
+        await assertNoLiveReservations({showingFilter: {theatre: _id}, subject: "This theatre"});
+    },
+);
 
 /**
  * Post-deletion Hook: Document Level

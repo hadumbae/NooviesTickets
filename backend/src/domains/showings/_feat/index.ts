@@ -8,3 +8,4 @@ export * from "./query-population";
 export * from "./validate-query";
 export * from "./validate-submit";
 export * from "./future-showings";
+export * from "./delete-guards";

@@ -3,7 +3,7 @@
  */
 
 import {ShowingSchema} from "./Showing.schema.js";
-import {type HydratedDocument, type Query} from "mongoose";
+import {type HydratedDocument, type Query, type Types} from "mongoose";
 import type {ShowingSchemaFields} from "./Showing.types.js";
 import {fetchRequiredModelDocument} from "@/shared/_utils/mongoose/fetchRequiredModelDocument";
 import {TheatreModel} from "@/domains/theatres/_models/theatre";
@@ -21,6 +21,7 @@ import {removeShowingExpiryJob} from "@/domains/showings/_feat/showing-redis/ser
 import createHttpError from "http-errors";
 import {setReservationRunningJob} from "@/domains/reservations/_feat/showing-lifecycle/setReservationRunningJob";
 import {setReservationCompletedJob} from "@/domains/reservations/_feat/showing-lifecycle/setReservationCompletedJob";
+import {assertNoLiveReservations} from "@/domains/showings/_feat/delete-guards/assertNoLiveReservations";
 
 ShowingSchema.pre("validate", {document: true}, async function () {
     if (this.isModified("theatre")) {
@@ -107,33 +108,74 @@ ShowingSchema.pre("aggregate", async function () {
     if (virtuals) this.pipeline().push(...ShowingSeatMapVirtualPipelines);
 });
 
-ShowingSchema.post(["deleteOne", "deleteMany"], {document: false, query: true}, async function () {
-    const {_id} = this.getFilter();
-    if (!_id) return;
+/**
+ * Removes what belongs only to deleted showings: their seat maps and their
+ * start/complete queue jobs. Reservations keep their own snapshot of the seats.
+ */
+async function cleanUpDeletedShowings(showingIDs: Types.ObjectId[]): Promise<void> {
+    if (showingIDs.length === 0) return;
 
-    await SeatMapModel.deleteMany({showing: _id});
+    await SeatMapModel.deleteMany({showing: {$in: showingIDs}});
 
     try {
-        await removeShowingExpiryJob({_id, job: "start"});
-        await removeShowingExpiryJob({_id, job: "complete"});
+        await Promise.all(showingIDs.flatMap((_id) => [
+            removeShowingExpiryJob({_id, job: "start"}),
+            removeShowingExpiryJob({_id, job: "complete"}),
+        ]));
     } catch (error) {
         throw createHttpError(500, "Showing Removed, But Failed To Clear Queue");
     }
-});
+}
+
+/**
+ * Document delete: refuses if the showing has live reservations (409), then cleans up.
+ */
+ShowingSchema.pre(
+    "deleteOne",
+    {document: true, query: false},
+    async function (this: HydratedDocument<ShowingSchemaFields>) {
+        await assertNoLiveReservations({showingFilter: {_id: this._id}, subject: "This showing"});
+    },
+);
 
 ShowingSchema.post(
     "deleteOne",
     {document: true, query: false},
     async function (doc: HydratedDocument<ShowingSchemaFields>) {
         if (!doc._id) return;
+        await cleanUpDeletedShowings([doc._id]);
+    },
+);
 
-        await SeatMapModel.deleteMany({showing: doc._id});
+/**
+ * Query deletes, with any filter (theatre and screen cascades delete by
+ * `theatre` or `screen`): the matching showings are read first and checked for
+ * live reservations. Afterwards, the ones actually gone are cleaned up.
+ */
+ShowingSchema.pre(
+    ["deleteOne", "deleteMany"],
+    {document: false, query: true},
+    async function (this: Query<any, ShowingSchemaFields>) {
+        const candidateShowingIDs = await assertNoLiveReservations({
+            showingFilter: this.getFilter(),
+            subject: "This delete",
+        });
 
-        try {
-            await removeShowingExpiryJob({_id: doc._id, job: "start"});
-            await removeShowingExpiryJob({_id: doc._id, job: "complete"});
-        } catch (error) {
-            throw createHttpError(500, "Showing Removed, But Failed To Clear Queue");
-        }
-    }
+        this.setOptions({candidateShowingIDs} as any);
+    },
+);
+
+ShowingSchema.post(
+    ["deleteOne", "deleteMany"],
+    {document: false, query: true},
+    async function (this: Query<any, ShowingSchemaFields>) {
+        const candidates = ((this.getOptions() as any).candidateShowingIDs ?? []) as Types.ObjectId[];
+        if (candidates.length === 0) return;
+
+        // `deleteOne` removes only one match, so clean up only what is gone.
+        const remaining = await this.model.find({_id: {$in: candidates}}).distinct("_id");
+        const remainingSet = new Set(remaining.map(String));
+
+        await cleanUpDeletedShowings(candidates.filter((_id) => !remainingSet.has(String(_id))));
+    },
 );
