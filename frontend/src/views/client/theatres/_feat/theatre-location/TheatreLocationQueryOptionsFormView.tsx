@@ -16,7 +16,7 @@ import {HookFormInput} from "@/views/shared/_feat";
 import {useFormContext} from "react-hook-form";
 import {ConditionalRenderConfig} from "@/shared/_types/form/HookFormFieldsetConfigTypes.ts";
 import {HookFormSelect} from "@/views/shared/_comp";
-import {ISO3166Alpha2ShortCountryOptions} from "@/shared/_const";
+import {ISO3166Alpha2CountryOptions} from "@/shared/_const";
 
 /** Renders input fields for configuring theatre location query options within a form context. */
 export function TheatreLocationQueryOptionsFormView(
@@ -44,7 +44,7 @@ export function TheatreLocationQueryOptionsFormView(
                 name="country"
                 label="Country"
                 placeholder="Country"
-                options={ISO3166Alpha2ShortCountryOptions}
+                options={ISO3166Alpha2CountryOptions}
             />
         }),
     ];

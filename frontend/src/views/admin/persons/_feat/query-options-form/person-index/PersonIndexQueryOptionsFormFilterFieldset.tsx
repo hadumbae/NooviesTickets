@@ -9,7 +9,7 @@ import {HookFormInput} from "@/views/shared/_feat";
 import {DisableFields, HideFields} from "@/shared/_types";
 import {useFormContext} from "react-hook-form";
 import {HookFormSelect} from "@/views/shared/_comp";
-import {ISO3166Alpha2ShortCountryOptions} from "@/shared/_const";
+import {ISO3166Alpha2CountryOptions} from "@/shared/_const";
 import {
     PersonIndexQueryOptionsFormValues
 } from "@/domains/persons/_feat/validate-query-options/person-index/PersonIndexQueryOptionsSchema.ts";
@@ -47,7 +47,7 @@ export function PersonIndexQueryOptionsFormFilterFieldset(
                 <LabelledFormInput label="Email">
                     <HookFormSelect
                         name="nationality"
-                        options={ISO3166Alpha2ShortCountryOptions}
+                        options={ISO3166Alpha2CountryOptions}
                         disabled={disableFields?.name}
                     />
                 </LabelledFormInput>

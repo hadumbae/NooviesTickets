@@ -5,7 +5,7 @@
 import {ReactElement} from "react";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/views/shared/_comp/ui";
 import {buildString} from "@/shared/_feat/formatters/buildString.ts";
-import {ISO3166Alpha2ShortCountryConstant} from "@/shared/_const";
+import {ISO3166Alpha2CountryLabelMap} from "@noovies-tickets/common";
 import {LoggedLink} from "@/views/shared/_feat/navigation/LoggedLink.tsx";
 import {TheatreWithRecentShowings} from "@/domains/theatres/_schema/theatre/TheatreWithRecentShowingsSchema.ts";
 import {BrowseTheatreShowingSelector} from "@/views/client/showings/_comp";
@@ -21,7 +21,7 @@ export function TheatreBrowseListCard({theatre}: BrowseProps): ReactElement {
     const {city, state, country} = location;
 
     const locationString = buildString(
-        [city, state, ISO3166Alpha2ShortCountryConstant[country]],
+        [city, state, ISO3166Alpha2CountryLabelMap[country]],
         ", "
     );
 

@@ -8,7 +8,7 @@ import {
     TheatreIndexQueryOptionsFormValues
 } from "@/domains/theatres/_feat/handle-query-options/theatre-index/TheatreIndexQueryOptionsSchema.ts";
 import {HookFormSelect} from "@/views/shared/_comp";
-import {ISO3166Alpha2ShortCountryOptions} from "@/shared/_const";
+import {ISO3166Alpha2CountryOptions} from "@/shared/_const";
 import {useFormContext} from "react-hook-form";
 import {HookFormInput} from "@/views/shared/_feat";
 import {LabelledFormInput} from "@/views/admin/movies/_comp/form-display/LabelledFormInput.tsx";
@@ -40,7 +40,7 @@ export function TheatreIndexQueryOptionsFormFilterFieldset(
                     <LabelledFormInput label="Country">
                         <HookFormSelect
                             name="country"
-                            options={ISO3166Alpha2ShortCountryOptions}
+                            options={ISO3166Alpha2CountryOptions}
                             disabled={disableFields?.country}
                         />
                     </LabelledFormInput>

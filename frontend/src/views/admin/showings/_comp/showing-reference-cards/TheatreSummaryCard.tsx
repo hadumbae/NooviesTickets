@@ -6,7 +6,7 @@ import {ReactElement} from "react";
 import {Card, CardContent} from "@/views/shared/_comp/ui";
 import {Film, Search, Sofa, TvMinimal} from "lucide-react";
 import {buildString} from "@/shared/_feat/formatters/buildString.ts";
-import {ISO3166Alpha2ShortCountryConstant} from "@/shared/_const";
+import {ISO3166Alpha2CountryLabelMap} from "@noovies-tickets/common";
 import {IconButton, SROnly, SubsectionSubtitle, SubsectionTitle} from "@/views/shared/_comp";
 import {useLoggedNavigate} from "@/shared/_feat/navigation/useLoggedNavigate.ts";
 import {TheatreDetails} from "@/domains/theatres/_schema/theatre/TheatreDetailsSchema.ts";
@@ -41,7 +41,7 @@ export function TheatreSummaryCard({theatre}: CardProps): ReactElement {
     };
 
     const formattedAddress = buildString(
-        [street, city, ISO3166Alpha2ShortCountryConstant[country]],
+        [street, city, ISO3166Alpha2CountryLabelMap[country]],
         ", "
     );
 

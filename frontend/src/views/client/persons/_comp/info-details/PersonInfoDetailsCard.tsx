@@ -6,7 +6,7 @@ import {ReactElement} from "react";
 import {cn} from "@/shared/_feat";
 import {Person} from "@noovies-tickets/common";
 import {Card, CardContent, Separator} from "@/views/shared/_comp/ui";
-import {ISO3166Alpha2ShortCountryConstant} from "@/shared/_const";
+import {ISO3166Alpha2CountryLabelMap} from "@noovies-tickets/common";
 import {PersonProfileAvatar} from "@/views/admin/persons/_comp/person-details/PersonProfileAvatar.tsx";
 import {LabelContentList} from "@/views/shared/_comp";
 
@@ -24,7 +24,7 @@ export function PersonInfoDetailsCard(
     {classNames, person: {name, dob, nationality, biography, profileImage}}: CardProps
 ): ReactElement {
     const formattedDOB = dob.toFormat("MMMM dd, yyyy");
-    const formattedNationality = ISO3166Alpha2ShortCountryConstant[nationality];
+    const formattedNationality = ISO3166Alpha2CountryLabelMap[nationality];
 
     return (
         <Card className={classNames?.card}>

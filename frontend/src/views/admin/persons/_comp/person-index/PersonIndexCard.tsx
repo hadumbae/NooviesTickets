@@ -5,7 +5,7 @@
 import {ReactElement} from 'react';
 import {Card, CardContent} from "@/views/shared/_comp/ui";
 import {CloudinaryAvatarImage} from "@/views/shared/_comp";
-import {ISO3166Alpha2ShortCountryConstant} from "@/shared/_const";
+import {ISO3166Alpha2CountryLabelMap} from "@noovies-tickets/common";
 import {LoggedLink} from "@/views/shared/_feat/navigation/LoggedLink.tsx";
 import {Person} from "@noovies-tickets/common";
 
@@ -20,7 +20,7 @@ export function PersonIndexCard(
 ): ReactElement {
     const {name, dob, nationality, profileImage, slug} = person;
     const formattedDOB = dob.toFormat("dd MMM, yyyy");
-    const formattedNationality = ISO3166Alpha2ShortCountryConstant[nationality];
+    const formattedNationality = ISO3166Alpha2CountryLabelMap[nationality];
 
     return (
         <LoggedLink to={`/admin/persons/get/${slug}`}>

@@ -5,12 +5,7 @@
 import {ReactSelectOption} from "@/shared/_types/input/ReactSelectOption.ts";
 import {getTimeZones} from "@vvo/tzdb";
 
-const timeZones = getTimeZones();
-
-/** A list of timezone options formatted for React Select components. */
-export const IANATimezoneOptions: ReactSelectOption[] = timeZones.map(
-    ({name, alternativeName, mainCities}) => ({
-        value: name,
-        label: `${alternativeName} (${mainCities[0]})`,
-    })
-);
+/** Timezone select options, labelled by IANA name ("Asia/Bangkok") and sorted by name. */
+export const IANATimezoneOptions: ReactSelectOption[] = getTimeZones()
+    .map(({name}) => ({value: name, label: name}))
+    .sort((a, b) => a.value.localeCompare(b.value));
