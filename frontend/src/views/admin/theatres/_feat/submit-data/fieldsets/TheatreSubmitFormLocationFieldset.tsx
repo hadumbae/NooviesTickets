@@ -13,13 +13,14 @@ import {IANATimezoneOptions, ISO3166Alpha2CountryOptions} from "@/shared/_const"
 /** Props for the TheatreSubmitFormLocationFieldset component. */
 type InputProps = {
     className?: string;
+    disabled?: boolean;
 };
 
 /**
  * Renders location-specific form inputs including address details and geographic coordinates.
  */
 export function TheatreSubmitFormLocationFieldset(
-    {className}: InputProps
+    {className, disabled}: InputProps
 ): ReactElement {
     const {resetField, control, watch} = useFormContext();
 
@@ -42,42 +43,49 @@ export function TheatreSubmitFormLocationFieldset(
             <div className={cn("space-y-4", className)}>
                 <HookFormInput
                     name="location.street"
+                    disabled={disabled}
                     label="Street"
                     control={control}
                 />
 
                 <HookFormInput
                     name="location.city"
+                    disabled={disabled}
                     label="City"
                     control={control}
                 />
 
                 <HookFormInput
                     name="location.state"
+                    disabled={disabled}
                     label="State"
                     control={control}
                 />
 
                 <HookFormSelect
                     name="location.country"
+                    disabled={disabled}
                     label="Country"
                     options={ISO3166Alpha2CountryOptions}
                 />
 
                 <HookFormInput
                     name="location.postalCode"
+                    disabled={disabled}
                     label="Postal Code"
                     control={control}
                 />
 
                 <HookFormSelect
                     name="location.timezone"
+                    disabled={disabled}
                     label="Timezone"
                     options={IANATimezoneOptions}
                 />
 
                 <HookFormCheckbox
                     name="location.includeCoordinates"
+                    disabled={disabled}
                     label="Include Coordinates?"
                 />
 
@@ -85,12 +93,14 @@ export function TheatreSubmitFormLocationFieldset(
                     <>
                         <HookFormInput
                             name="location.coordinates.coordinates.0"
+                            disabled={disabled}
                             label="Longitude"
                             control={control}
                         />
 
                         <HookFormInput
                             name="location.coordinates.coordinates.1"
+                            disabled={disabled}
                             label="Latitude"
                             control={control}
                         />

@@ -2,7 +2,7 @@
  * @fileoverview Higher-order factory function for creating reusable form container components integrated with React Hook Form and TanStack Query mutations.
  */
 
-import {ReactElement, ReactNode} from "react";
+import {ReactElement, ReactNode, useRef} from "react";
 import {DefaultValues, FieldValues} from "react-hook-form";
 import {Form} from "@/views/shared/_comp/ui/form.tsx";
 import {FormValuesConfig, MutationFormResetConfig, MutationResponseConfig} from "@/shared/_feat/submit-data";
@@ -47,17 +47,32 @@ export function createFormContainer<
         const form = useSubmitForm({presetValues, editEntity});
         const {mutateAsync, isPending, isError} = mutation(mutConfig as TMutConfig);
 
-        const submitData = createFormSubmitHandler({
+        const handleSubmit = createFormSubmitHandler({
             form,
             mutateAsync,
             resetValues,
             ...submitConfig,
         });
 
+        const inFlight = useRef(false);
+        const isBusy = isPending || form.formState.isSubmitting;
+
+        const submitData = async (values: TForm): Promise<void> => {
+            if (inFlight.current) return;
+            inFlight.current = true;
+
+            try {
+                await handleSubmit(values);
+            } finally {
+                inFlight.current = false;
+            }
+        };
+
+
         return (
             <BaseFormContextProvider
                 formID={formID}
-                isPending={isPending}
+                isPending={isBusy}
                 isError={isError}
                 isEditing={!!editEntity}
                 submitHandler={submitData}

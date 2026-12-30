@@ -18,7 +18,7 @@ export function TheatreSubmitFormView(
     return (
         <div className={cn("space-y-4", className)}>
             <TheatreSubmitFormDetailsFieldset disableFields={disableFields}/>
-            {!hideFields?.location && <TheatreSubmitFormLocationFieldset/>}
+            {!hideFields?.location && <TheatreSubmitFormLocationFieldset disabled={disableFields?.location}/>}
         </div>
     );
 }

@@ -8,9 +8,7 @@ import {Button} from "@/views/shared/_comp/ui";
 import {PageHeader, PaginationRangeButtons} from "@/views/shared/_comp";
 import {EmptyArrayContainer} from "@/views/shared/_comp/text-display/EmptyArrayContainer.tsx";
 
-import {Theatre} from "@noovies-tickets/common";
 import {TheatreDetails} from "@/domains/theatres/_schema/theatre";
-import {useNavigateToTheatre} from "@/domains/theatres/_feat/navigation/useNavigateToTheatre.ts";
 import {TheatreIndexCard} from "@/views/admin/theatres/_comp";
 import {Plus} from "lucide-react";
 import {
@@ -36,24 +34,14 @@ export function TheatreIndexPageContent(
 ): ReactElement {
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-    const navigateToTheatre = useNavigateToTheatre();
-
-    const navigateOnCreate = (theatre: Theatre) => {
-        navigateToTheatre({
-            slug: theatre.slug,
-            component: TheatreIndexPageContent.name,
-            message: "Successfully created theatre; moving to the theatre's detail view."
-        });
-    };
-
-
     return (
         <PageFlexWrapper>
             <PageHeader
                 title="Theatres"
                 description="Manage physical cinema locations, total seating capacities, and regional address settings."
                 actions={
-                    <TheatreSubmitForm onSubmitSuccess={navigateOnCreate}>
+                    // Stays on the index page after a create: the form clears so the next theatre can be added.
+                    <TheatreSubmitForm successMessage="Theatre created." resetOnSuccess>
                         <TheatreSubmitFormPanel isOpen={isSubmitting} setIsOpen={setIsSubmitting}>
                             <Button variant="link" size="sm" aria-label="Add a new theatre">
                                 <Plus/> Theatre

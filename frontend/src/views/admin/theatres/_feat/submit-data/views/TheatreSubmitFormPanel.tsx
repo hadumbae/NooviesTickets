@@ -17,6 +17,7 @@ import {UIOpenStateProps} from "@/shared/_types";
 import {FormViewProps} from "@/shared/_feat/submit-data/formTypes.ts";
 import {TheatreSubmitFormView} from "@/views/admin/theatres/_feat/submit-data/views/TheatreSubmitFormView.tsx";
 import {useBaseFormContext} from "@/shared/_feat/generic-form-context";
+import {AnimatedLoader} from "@/views/shared/_comp/loaders/AnimatedLoader.tsx";
 
 import {TheatreFormValues} from "@/domains/theatres/_feat/submit-data";
 
@@ -48,9 +49,12 @@ export function TheatreSubmitFormPanel(
 
                 <ScrollArea className="flex-grow px-1">
                     <div className="space-y-4 px-1">
-                        <TheatreSubmitFormView disableFields={disableFields} className={className}/>
+                        <TheatreSubmitFormView
+                            disableFields={isPending ? {...disableFields, name: true, location: true} : disableFields}
+                            className={className}
+                        />
                         <Button variant="primary" form={formID} type="submit" disabled={isPending} className="w-full">
-                            Submit
+                            {isPending ? <AnimatedLoader/> : "Submit"}
                         </Button>
                     </div>
                 </ScrollArea>

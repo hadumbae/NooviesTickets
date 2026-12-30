@@ -12,9 +12,6 @@ import {TheatreFormValues} from "@/domains/theatres/_feat/submit-data";
 
 /**
  * Renders form fields for a theatre's name.
- *
- * Seat capacity is not entered here: it is the sum of the theatre's screen
- * capacities, kept up to date by the API.
  */
 export function TheatreSubmitFormDetailsFieldset(
     {disableFields, hideFields, className}: FormFieldsetProps<TheatreFormValues>
