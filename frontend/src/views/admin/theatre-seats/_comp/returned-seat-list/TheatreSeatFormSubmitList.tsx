@@ -28,7 +28,7 @@ export function TheatreSeatFormSubmitList(
     };
 
     return (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {returnedSeating.map((seat: TheatreSeatDetails) => {
                 const {layoutType, _id} = seat;
 

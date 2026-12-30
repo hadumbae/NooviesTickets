@@ -57,7 +57,7 @@ export function TheatreDetailsCard({theatre}: CardProps): ReactElement {
                     <div className="space-y-4">
                         <DetailsCardSpan label="Address" text={address}/>
 
-                        <div className={cn("grid grid-cols-2 gap-4", "2xl:grid-cols-3")}>
+                        <div className={cn("grid grid-cols-2 gap-4", "2xl:grid-cols-4")}>
                             <DetailsCardSpan label="Timezone" text={timezone}/>
                             <DetailsCardSpan label="Postal Code" text={postalCode ?? "-"}/>
                             <DetailsCardSpan label="Longitude" text={coordinates?.coordinates[0] ?? "-"}/>
