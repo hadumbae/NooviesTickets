@@ -18,6 +18,7 @@ import {
     addReservationLifecycleJob
 } from "@/domains/reservations/_feat/reservation-queues/lifecycle/addReservationLifecycleJob";
 import {emitReservationStatusChanged} from "@/domains/reservations/_feat/socket-io";
+import {assertShowingBookable} from "@/domains/reservations/_feat/reserve-tickets/ticket-service/assertShowingBookable";
 
 /** Parameters for the primary reservation service entry point. */
 export type ReserveTicketsParams = {
@@ -29,6 +30,8 @@ export type ReserveTicketsParams = {
 export async function reserveTickets(
     {userID, inputData}: ReserveTicketsParams
 ): Promise<ReservationSchemaFields> {
+    await assertShowingBookable(inputData.showing);
+
     const persistenceData: ReserveTicketPersistenceData = {
         ...inputData,
         user: userID,

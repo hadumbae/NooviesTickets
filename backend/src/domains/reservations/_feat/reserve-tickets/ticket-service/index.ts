@@ -3,3 +3,4 @@ export * from "@/domains/reservations/_feat/reserve-tickets/ticket-service/input
 export * from "@/domains/reservations/_feat/reserve-tickets/ticket-service/persistenceSchema";
 export * from "@/domains/reservations/_feat/reserve-tickets/ticket-service/saveTicketReservation";
 export * from "@/domains/reservations/_feat/reserve-tickets/ticket-service/handlers";
+export * from "@/domains/reservations/_feat/reserve-tickets/ticket-service/assertShowingBookable";
