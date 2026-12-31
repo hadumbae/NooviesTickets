@@ -42,7 +42,7 @@ export async function createReservedSeatSnapshot(
 
     if (!success) {
         throw new InconsistentDataError({
-            modelName: ReservedSeatSnapshotModel.name,
+            modelName: ReservedSeatSnapshotModel.modelName,
             errors: error?.errors,
             message: "Failed to validate seat map data.",
         });

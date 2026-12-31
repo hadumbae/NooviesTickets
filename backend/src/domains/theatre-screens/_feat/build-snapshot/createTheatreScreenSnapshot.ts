@@ -32,7 +32,7 @@ export async function createTheatreScreenSnapshot(
 
     if (!success) {
         throw new InconsistentDataError({
-            modelName: TheatreScreenSnapshotModel.name,
+            modelName: TheatreScreenSnapshotModel.modelName,
             message: "Source screen data is inconsistent; snapshot generation aborted.",
         });
     }

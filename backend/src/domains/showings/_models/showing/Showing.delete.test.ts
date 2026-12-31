@@ -18,7 +18,8 @@ const db = () => mongoose.connection.db!;
 /** Showings, seat maps and reservations go in raw, to skip their save hooks (seat map building, queue jobs). */
 const addShowing = async (theatre: Types.ObjectId, screen: Types.ObjectId, seatMaps = 2) => {
     const _id = new Types.ObjectId();
-    await db().collection("showings").insertOne({_id, theatre, screen, isDeleted: false, deletedAt: null});
+    // Slugs are unique, so each raw showing needs its own once the index exists.
+    await db().collection("showings").insertOne({_id, theatre, screen, slug: `showing-${_id}`, isDeleted: false, deletedAt: null});
     await db().collection("seatmaps").insertMany(
         Array.from({length: seatMaps}, () => ({showing: _id, seat: new Types.ObjectId()})),
     );

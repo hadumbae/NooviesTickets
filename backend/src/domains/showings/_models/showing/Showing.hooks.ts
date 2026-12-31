@@ -7,7 +7,6 @@ import {type HydratedDocument, type Query, type Types} from "mongoose";
 import type {ShowingSchemaFields} from "./Showing.types.js";
 import {fetchRequiredModelDocument} from "@/shared/_utils/mongoose/fetchRequiredModelDocument";
 import {TheatreModel} from "@/domains/theatres/_models/theatre";
-import type {TheatreScreenSchemaFields} from "@/domains/theatre-screens/_models/theatre-screen";
 import {ShowingVirtualPopulationPaths} from "@/domains/showings/_feat/query-population";
 import {createShowingSeatMap} from "@/domains/seatmaps/_feat/manage-showing-seat-maps";
 import {ShowingSeatMapVirtualPipelines} from "@/domains/showings/_feat/query-population/ShowingSeatMapVirtualPipelines";
@@ -87,7 +86,7 @@ ShowingSchema.post("save", {document: true}, async function (doc: HydratedDocume
 ShowingSchema.pre(
     ["find", "findOne", "findOneAndUpdate"],
     {document: false, query: true},
-    function (this: Query<any, TheatreScreenSchemaFields>, next: () => void) {
+    function (this: Query<any, ShowingSchemaFields>, next: () => void) {
         if (!this.getOptions().getSoftDeleted) {
             this.where({isDeleted: false, deletedAt: null});
         }

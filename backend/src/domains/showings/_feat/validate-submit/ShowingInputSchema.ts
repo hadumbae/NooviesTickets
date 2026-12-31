@@ -4,7 +4,7 @@
 
 import {z} from "zod";
 import {DateTime} from "luxon";
-import {NonEmptyStringSchema, PositiveNumberSchema, DateOnlyStringSchema, TimeStringSchema, IANATimezoneSchema, ShowingStatusSchema} from "@noovies-tickets/common";
+import {ISO6391LanguageCodeSchema, PositiveNumberSchema, DateOnlyStringSchema, TimeStringSchema, IANATimezoneSchema, ShowingStatusSchema} from "@noovies-tickets/common";
 import {ShowingConfigInputSchema} from "@/domains/showings/_feat/validate-submit/ShowingConfigInputSchema";
 import {ObjectIdSchema} from "@/shared/_schema/mongoose/ObjectIdSchema";
 
@@ -19,10 +19,10 @@ export const ShowingInputSchema = z.object({
 
     ticketPrice: PositiveNumberSchema,
 
-    language: NonEmptyStringSchema,
+    language: ISO6391LanguageCodeSchema,
 
     subtitleLanguages: z
-        .array(NonEmptyStringSchema)
+        .array(ISO6391LanguageCodeSchema)
         .nonempty({message: "Must not be empty."}),
 
     movie: ObjectIdSchema,

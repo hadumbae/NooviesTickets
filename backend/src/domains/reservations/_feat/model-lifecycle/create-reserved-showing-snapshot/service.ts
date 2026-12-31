@@ -66,7 +66,7 @@ export async function createReservedShowingSnapshot(
 
     if (!success) {
         throw new InconsistentDataError({
-            modelName: ShowingModel.name,
+            modelName: ShowingModel.modelName,
             message: "Inconsistent source data: unable to finalize reservation snapshot.",
             errors: error?.errors,
         });

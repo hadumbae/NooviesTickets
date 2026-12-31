@@ -34,7 +34,7 @@ export async function createMovieSnapshot(
 
     if (!success) {
         throw new InconsistentDataError({
-            modelName: MovieSnapshotModel.name,
+            modelName: MovieSnapshotModel.modelName,
             message: "Inconsistent data, unable to create snapshot.",
             errors: error?.errors,
         });

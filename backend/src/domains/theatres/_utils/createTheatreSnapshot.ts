@@ -28,7 +28,7 @@ export async function createTheatreSnapshot(
 
     if (!success) {
         throw new InconsistentDataError({
-            modelName: TheatreSnapshotModel.name,
+            modelName: TheatreSnapshotModel.modelName,
             message: "Inconsistent data, unable to create snapshot.",
             errors: error?.errors,
         });

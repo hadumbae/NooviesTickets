@@ -47,7 +47,7 @@ export class DocumentNotFoundError<TModel> extends Error {
      * Human-readable error string for logging and debugging.
      */
     toString(): string {
-        return `[${this.model.name}] Document Not Found '${this.identifier.toString()}'`;
+        return `[${this.model.modelName}] Document Not Found '${this.identifier.toString()}'`;
     }
 
     /**
@@ -58,7 +58,7 @@ export class DocumentNotFoundError<TModel> extends Error {
      */
     toJSON(): Record<string, unknown> {
         return {
-            model: this.model.name,
+            model: this.model.modelName,
             identifier: this.identifier.toString(),
         };
     }

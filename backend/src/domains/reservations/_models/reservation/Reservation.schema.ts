@@ -136,8 +136,8 @@ export const ReservationSchema = new Schema<
     /** Optional descriptive notes with length constraints. */
     notes: {
         type: String,
-        min: [1, "Must not be an empty string."],
-        max: [3000, "Must not be more than 3000 characters."],
+        minlength: [1, "Must not be an empty string."],
+        maxlength: [3000, "Must not be more than 3000 characters."],
         trim: true,
     },
 
@@ -146,7 +146,7 @@ export const ReservationSchema = new Schema<
         type: String,
         trim: true,
         unique: [true, "Unique code must be unique."],
-        max: [50, "Must not be more than 50 characters."],
+        maxlength: [50, "Must not be more than 50 characters."],
         required: [true, "Unique Code is required."],
     },
 
