@@ -4,6 +4,7 @@
 
 import {Types} from "mongoose";
 import createHttpError from "http-errors";
+import {afterReservationStatusChange} from "@/domains/reservations/_feat/model-lifecycle/after-status-change";
 import {ReservationModel} from "@/domains/reservations/_models/reservation/Reservation.model";
 import {LeanUserQuerySelectFields} from "@/domains/users/_feat/query-population/LeanUserQuerySelectFields";
 import type {DocumentType} from "@/shared/_types/mongoose/DocumentType";
@@ -13,9 +14,6 @@ import type {ReservationNotesInput} from "@/domains/reservations/_feat/update-re
 import {
     removeReservationCancellationJob,
 } from "@/domains/reservations/_feat/reservation-queues/cancellation/removeReservationCancellationJob";
-import {
-    clearReservationLifecycleQueue
-} from "@/domains/reservations/_feat/reservation-queues/lifecycle/clearReservationLifecycleQueue";
 
 /** Parameters required to execute a refund for a reservation. */
 export type RefundReservationParams = {
@@ -61,10 +59,10 @@ export async function refundReservation(
     await reservation.populate({path: "user", select: LeanUserQuerySelectFields});
 
     try {
-        await clearReservationLifecycleQueue(reservation._id);
+        await afterReservationStatusChange(reservation);
         await removeReservationCancellationJob({_id: reservation._id, job: "cancellation"});
     } catch (error) {
-        throw createHttpError(500, "Reservation Updated, But Failed To Clear Queue");
+        throw createHttpError(500, "Reservation Updated, But Failed To Release Seats Or Clear Queue");
     }
 
     return reservation;

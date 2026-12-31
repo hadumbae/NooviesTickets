@@ -11,6 +11,7 @@ import type {ObjectIdString} from "@noovies-tickets/common";
 import {ReservationModel} from "@/domains/reservations";
 import {ShowingModel} from "@/domains/showings";
 import {emitReservationStatusChanged} from "@/domains/reservations/_feat/socket-io";
+import {afterReservationStatusChange} from "@/domains/reservations/_feat/model-lifecycle/after-status-change";
 
 /** Type representing available reservation lifecycle background job names. */
 export type ReservationLifecycleJobName = "payment_expiry" | "showing_running" | "showing_completed";
@@ -40,6 +41,7 @@ export const reservationLifecycleWorker = new Worker(
             reservation.dateExpired = new Date();
 
             await reservation.save();
+            await afterReservationStatusChange(reservation);
 
             emitReservationStatusChanged({
                 reservationId: reservation._id.toString(),
@@ -58,6 +60,8 @@ export const reservationLifecycleWorker = new Worker(
                 reservation.dateExpired = new Date();
 
                 await reservation.save();
+                await afterReservationStatusChange(reservation);
+                await afterReservationStatusChange(reservation);
 
                 emitReservationStatusChanged({
                     reservationId: reservation._id.toString(),
@@ -75,6 +79,8 @@ export const reservationLifecycleWorker = new Worker(
                 reservation.dateRunning = new Date();
 
                 await reservation.save();
+                await afterReservationStatusChange(reservation);
+                await afterReservationStatusChange(reservation);
 
                 emitReservationStatusChanged({
                     reservationId: reservation._id.toString(),
@@ -93,6 +99,7 @@ export const reservationLifecycleWorker = new Worker(
             reservation.dateCompleted = new Date();
 
             await reservation.save();
+            await afterReservationStatusChange(reservation);
 
             emitReservationStatusChanged({
                 reservationId: reservation._id.toString(),

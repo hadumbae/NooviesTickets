@@ -18,6 +18,7 @@ import {
     addReservationLifecycleJob
 } from "@/domains/reservations/_feat/reservation-queues/lifecycle/addReservationLifecycleJob";
 import {emitReservationStatusChanged} from "@/domains/reservations/_feat/socket-io";
+import {ReservationPopulatePaths} from "@/domains/reservations/_feat/query-population/ReservationPopulatePaths";
 import {assertShowingBookable} from "@/domains/reservations/_feat/reserve-tickets/ticket-service/assertShowingBookable";
 
 /** Parameters for the primary reservation service entry point. */
@@ -73,17 +74,14 @@ export async function reserveTickets(
         });
     }
 
-    // `reservation.showing` is populated by saveTicketReservation for the API response,
-    // so it's a full Showing document here, not a raw ObjectId — grab the `_id` off it
-    // when populated, falling back to the field itself otherwise.
-    const showingId = ((reservation.showing as any)._id ?? reservation.showing).toString();
-
     emitReservationStatusChanged({
         reservationId: reservation._id.toString(),
         reservationSlug: reservation.slug,
-        showingId,
+        showingId: showing._id.toString(),
         status: "RESERVED",
     });
 
-    return reservation as ReservationSchemaFields;
+    await reservation.populate(ReservationPopulatePaths);
+
+    return reservation;
 }

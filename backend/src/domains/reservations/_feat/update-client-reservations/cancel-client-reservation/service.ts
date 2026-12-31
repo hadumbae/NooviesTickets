@@ -3,8 +3,7 @@
  */
 
 import {Types} from "mongoose";
-import type {ShowingSchemaFields} from "@/domains/showings/_models/showing/Showing.types";
-import {SeatMapModel} from "@/domains/seatmaps/_models/seat-map/SeatMap.model";
+import {afterReservationStatusChange} from "@/domains/reservations/_feat/model-lifecycle/after-status-change";
 import {
     assertReservationExists,
     assertReservationOwnership
@@ -27,27 +26,16 @@ export async function cancelClientReservation(
     const reservation = await assertReservationExists(reservationID);
     assertReservationOwnership({userID, reservation});
 
-    const {status: resStatus, reservationType: resType, selectedSeating} = reservation;
+    const {status: resStatus} = reservation;
 
     if (resStatus === "CANCELLED") return reservation;
 
     if (resStatus === "RESERVED" || resStatus === "PAID") {
-        if (resType === "RESERVED_SEATS") {
-            await reservation.populate("showing");
-            const populatedShowing = reservation.showing as unknown as ShowingSchemaFields;
-
-            if (populatedShowing.status === "SCHEDULED" || populatedShowing.status === "SOLD_OUT") {
-                await SeatMapModel.updateMany(
-                    {_id: {$in: selectedSeating}},
-                    {reservation: null, status: "AVAILABLE"}
-                );
-            }
-        }
-
         reservation.status = "CANCELLED";
         reservation.dateCancelled = new Date();
 
         await reservation.save();
+        await afterReservationStatusChange(reservation);
     }
 
     return reservation;

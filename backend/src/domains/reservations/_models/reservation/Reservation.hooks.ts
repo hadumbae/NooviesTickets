@@ -4,18 +4,11 @@
 
 import {ReservationSchema} from "./Reservation.schema.js";
 import type {HydratedDocument} from "mongoose";
-import type {ReservationDoc, ReservationSchemaFields} from "./Reservation.types.js";
+import type {ReservationSchemaFields} from "./Reservation.types.js";
 import {DateTime} from "luxon";
 import {generateReservationUniqueCode} from "@/domains/reservations/_feat/generate-reservation-code/index.js";
 import type {ReservationStatus} from "@noovies-tickets/common";
-import {generateSlug} from "@noovies-tickets/common";
-import {SeatMapModel} from "@/domains/seatmaps/_models/seat-map/SeatMap.model";
-import type {PopulatedShowing} from "@/domains/showings/_models/showing/Showing.types";
-import {createReservedShowingSnapshot, reserveReservationSeats} from "@/domains/reservations/_feat/model-lifecycle";
 import {createSoftDeleteMiddleware} from "@/shared/_feat";
-import {
-    clearReservationLifecycleQueue
-} from "@/domains/reservations/_feat/reservation-queues/lifecycle/clearReservationLifecycleQueue";
 
 /**
  * Mapping of reservation statuses to their mandatory audit timestamp fields.
@@ -29,38 +22,17 @@ const REQUIRED_DATES_BY_STATUS: Partial<Record<ReservationStatus, keyof Reservat
     EXPIRED: "dateExpired",
 } as const;
 
-const CLEAR_QUEUE_STATUS: ReservationStatus[] = [
-    "COMPLETED",
-    "CANCELLED",
-    "REFUNDED",
-    "EXPIRED",
-    "INVALID",
-] as const;
-
 /**
- * Orchestrates all document-level business logic and field initialization before validation.
+ * Fills the reservation's own generated fields and checks its fields agree with each other.
+ *
+ * Only touches this document. The snapshot and slug come from `buildReservationDerivedFields`,
+ * and seat maps and queue jobs from `afterReservationStatusChange`, both called by the services.
  */
 ReservationSchema.pre("validate", async function (this: HydratedDocument<ReservationSchemaFields>, next: () => void) {
     // --- Is New ? ---
 
-    if (this.isNew) {
+    if (this.isNew && !this.uniqueCode) {
         this.uniqueCode = generateReservationUniqueCode();
-
-        this.snapshot = await createReservedShowingSnapshot({
-            reservationType: this.reservationType,
-            ticketCount: this.ticketCount,
-            pricePaid: this.pricePaid,
-            selectedSeating: this.selectedSeating,
-            showingID: this.showing,
-        });
-
-        await this.populate({path: "showing", populate: {path: "movie"}});
-
-        if (!this.showing) {
-            this.invalidate("slug", "Failed to generate slug. Please use a valid `showing`.");
-        } else {
-            this.slug = generateSlug((this.showing as unknown as PopulatedShowing).movie.title);
-        }
     }
 
     // --- Validate Dates ---
@@ -99,27 +71,6 @@ ReservationSchema.pre("validate", async function (this: HydratedDocument<Reserva
     }
 
     next();
-});
-
-/**
- * Triggers external side-effects and seat status updates after successful persistence.
- */
-ReservationSchema.post("save", async function (this: HydratedDocument<ReservationDoc>) {
-    if (this.isNew) {
-        await reserveReservationSeats(this);
-        return;
-    }
-
-    if (this.status !== "RESERVED" && this.status !== "PAID") {
-        await SeatMapModel.updateMany(
-            {reservation: this._id},
-            {reservation: null, status: "AVAILABLE"},
-        );
-    }
-
-    if (CLEAR_QUEUE_STATUS.includes(this.status)) {
-        await clearReservationLifecycleQueue(this._id);
-    }
 });
 
 /**

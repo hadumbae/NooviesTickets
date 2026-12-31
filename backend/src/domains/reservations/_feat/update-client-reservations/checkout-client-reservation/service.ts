@@ -13,6 +13,7 @@ import {
     removeReservationLifecycleJob
 } from "@/domains/reservations/_feat/reservation-queues";
 import {ShowingModel} from "@/domains/showings";
+import {afterReservationStatusChange} from "@/domains/reservations/_feat/model-lifecycle/after-status-change";
 
 /** Parameters required to finalize a pending reservation. */
 export type CheckoutClientReservationParams = {
@@ -50,6 +51,7 @@ export async function checkoutClientReservation(
     reservation.datePaid = new Date();
 
     await reservation.save();
+    await afterReservationStatusChange(reservation);
 
     try {
         await removeReservationLifecycleJob({_id: reservation._id, job: "payment_expiry"});

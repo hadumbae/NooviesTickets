@@ -11,6 +11,7 @@ import {ReservationModel} from "@/domains/reservations";
 import {redisConnection} from "@/config/redis";
 import {removeReservationLifecycleJob} from "@/domains/reservations/_feat/reservation-queues";
 import {emitReservationStatusChanged} from "@/domains/reservations/_feat/socket-io";
+import {afterReservationStatusChange} from "@/domains/reservations/_feat/model-lifecycle/after-status-change";
 
 /** Type representing available reservation cancellation background job names. */
 export type ReservationCancellationJobName = "cancellation";
@@ -31,6 +32,7 @@ export const reservationCancellationWorker = new Worker(
             reservation.dateCancelled = new Date();
 
             await reservation.save();
+            await afterReservationStatusChange(reservation);
 
             emitReservationStatusChanged({
                 reservationId: reservation._id.toString(),

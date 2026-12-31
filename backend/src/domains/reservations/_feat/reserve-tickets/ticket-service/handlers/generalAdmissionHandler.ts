@@ -5,6 +5,7 @@
 import {fetchPopulatedShowing} from "@/domains/showings/_feat/fetch-showings/fetchPopulatedShowing";
 import {BookingError} from "@/shared/_errors/reservations/BookingError";
 import {TheatreSeatModel} from "@/domains/theatre-seats/_models";
+import type {HydratedDocument} from "mongoose";
 import {ReservationModel, type ReservationSchemaFields} from "@/domains/reservations/_models/reservation";
 import type {ReserveTicketPersistenceData} from "@/domains/reservations/_feat/reserve-tickets/ticket-service/persistenceSchema";
 import {saveTicketReservation} from "@/domains/reservations/_feat/reserve-tickets/ticket-service/saveTicketReservation";
@@ -16,7 +17,9 @@ export type ReserveGeneralTicketData = Extract<ReserveTicketPersistenceData, { r
  * Logic for General Admission (GA) bookings.
  * @throws {BookingError} 409 - If total requested tickets exceed remaining screen capacity.
  */
-export async function reserveGeneralAdmissionTickets(data: ReserveGeneralTicketData): Promise<ReservationSchemaFields> {
+export async function reserveGeneralAdmissionTickets(
+    data: ReserveGeneralTicketData,
+): Promise<HydratedDocument<ReservationSchemaFields>> {
     const {showing: showingID, ticketCount: seatsToReserve} = data;
     const {ticketPrice, screen: {_id: screenID}} = await fetchPopulatedShowing(showingID);
 
