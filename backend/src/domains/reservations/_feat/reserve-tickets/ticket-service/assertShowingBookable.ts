@@ -6,9 +6,13 @@ import {Types} from "mongoose";
 import {BookingError} from "@/shared/_errors/reservations/BookingError";
 import {ShowingModel} from "@/domains/showings/_models/showing/Showing.model";
 import type {ShowingSchemaFields} from "@/domains/showings/_models/showing/Showing.types";
+import type {ReservationType} from "@noovies-tickets/common";
 
 /** The showing fields the bookable check reads. */
 export type BookableShowingFields = Pick<ShowingSchemaFields, "status" | "startTime" | "config">;
+
+/** The showing fields {@link assertShowingBookable} fetches and returns. */
+export type BookedShowingFields = BookableShowingFields & Pick<ShowingSchemaFields, "_id" | "movie">;
 
 /**
  * Throws a {@link BookingError} if the showing cannot be booked.
@@ -19,7 +23,10 @@ export type BookableShowingFields = Pick<ShowingSchemaFields, "status" | "startT
  * @param showing - The showing to check, or `null` if it was not found.
  * @param now - The time to compare `startTime` against.
  */
-export function checkShowingBookable(showing: BookableShowingFields | null, now: Date = new Date()): void {
+export function checkShowingBookable(
+    showing: BookableShowingFields | null,
+    now: Date = new Date(),
+): asserts showing {
     if (!showing) {
         throw new BookingError({statusCode: 404, errorCode: "ERR_SHOWING_NOT_FOUND", message: "Showing not found."});
     }
@@ -60,15 +67,42 @@ export function checkShowingBookable(showing: BookableShowingFields | null, now:
 }
 
 /**
- * Fetches the showing and throws a {@link BookingError} if it cannot be booked.
+ * Throws a {@link BookingError} if the reservation type doesn't match the showing.
+ *
+ * Showings with `canReserveSeats` take only seated bookings; all others take only general admission.
+ */
+export function checkReservationType(showing: BookableShowingFields, reservationType: ReservationType): void {
+    const expected: ReservationType = showing.config?.canReserveSeats ? "RESERVED_SEATS" : "GENERAL_ADMISSION";
+
+    if (reservationType !== expected) {
+        throw new BookingError({
+            statusCode: 409,
+            errorCode: "ERR_INVALID_RESERVATION_TYPE",
+            message: expected === "RESERVED_SEATS"
+                ? "This showing only takes seated bookings."
+                : "This showing only takes general admission bookings.",
+        });
+    }
+}
+
+/**
+ * Fetches the showing and throws a {@link BookingError} if it cannot be booked with the given reservation type.
  *
  * Soft-deleted showings are left out by the showing find hook, so they count as not found.
+ *
+ * @returns The showing's id, movie, status, start time and config.
  */
-export async function assertShowingBookable(showingID: Types.ObjectId): Promise<void> {
+export async function assertShowingBookable(
+    showingID: Types.ObjectId,
+    reservationType: ReservationType,
+): Promise<BookedShowingFields> {
     const showing = await ShowingModel
         .findById(showingID)
-        .select({status: 1, startTime: 1, config: 1})
-        .lean<BookableShowingFields>();
+        .select({movie: 1, status: 1, startTime: 1, config: 1})
+        .lean<BookedShowingFields>();
 
     checkShowingBookable(showing);
+    checkReservationType(showing, reservationType);
+
+    return showing;
 }

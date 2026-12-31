@@ -30,10 +30,11 @@ export type ReserveTicketsParams = {
 export async function reserveTickets(
     {userID, inputData}: ReserveTicketsParams
 ): Promise<ReservationSchemaFields> {
-    await assertShowingBookable(inputData.showing);
+    const showing = await assertShowingBookable(inputData.showing, inputData.reservationType);
 
     const persistenceData: ReserveTicketPersistenceData = {
         ...inputData,
+        movie: showing.movie,
         user: userID,
         status: "RESERVED",
         dateReserved: new Date(),

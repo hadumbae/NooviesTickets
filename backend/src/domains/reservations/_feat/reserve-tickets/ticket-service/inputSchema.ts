@@ -7,7 +7,7 @@ import {ObjectIdSchema} from "@/shared/_schema/mongoose/ObjectIdSchema";
 import {
     generateArraySchema,
     ISO4217CurrencyCodeSchema,
-    PositiveNumberSchema,
+    PositiveIntegerSchema,
     ReservationTypeConstant,
     ReservationTypeSchema
 } from "@noovies-tickets/common";
@@ -15,8 +15,8 @@ import {
 /** Base checkout submission schema providing shared structural validation. */
 export const ReserveTicketInputBaseSchema = z.object({
     showing: ObjectIdSchema,
-    movie: ObjectIdSchema,
-    ticketCount: PositiveNumberSchema,
+    movie: ObjectIdSchema.optional(),
+    ticketCount: PositiveIntegerSchema,
     currency: ISO4217CurrencyCodeSchema,
     reservationType: ReservationTypeSchema,
     selectedSeating: generateArraySchema(ObjectIdSchema)
@@ -47,11 +47,35 @@ const SubmitReservedSchema = ReserveTicketInputBaseSchema.extend({
     }),
 });
 
-/** Final checkout submission schema utilizing a discriminated union. */
-export const ReserveTicketInputSchema = z.discriminatedUnion(
-    "reservationType",
-    [SubmitReservedSchema, SubmitGeneralSchema]
-);
+/**
+ * Final checkout submission schema utilizing a discriminated union.
+ *
+ * Seated bookings must not pick the same seat twice, and must ask for one ticket per seat.
+ */
+export const ReserveTicketInputSchema = z
+    .discriminatedUnion("reservationType", [SubmitReservedSchema, SubmitGeneralSchema])
+    .superRefine((data, ctx) => {
+        if (data.reservationType !== "RESERVED_SEATS") return;
+
+        const {selectedSeating, ticketCount} = data;
+        const uniqueSeats = new Set(selectedSeating.map((id) => id.toString())).size;
+
+        if (uniqueSeats !== selectedSeating.length) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["selectedSeating"],
+                message: "Must not contain the same seat more than once.",
+            });
+        }
+
+        if (ticketCount !== selectedSeating.length) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["ticketCount"],
+                message: "Must match the number of selected seats.",
+            });
+        }
+    });
 
 /** TypeScript type inferred from ReserveTicketInputSchema. */
 export type ReserveTicketInputData =

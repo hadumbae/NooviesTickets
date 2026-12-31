@@ -14,17 +14,29 @@ export type ReserveSeatTicketData = Extract<ReserveTicketPersistenceData, { rese
 
 /**
  * Logic for Reserved Seating bookings using MongoDB transactions.
+ * @throws {BookingError} 409 - If any requested seat doesn't belong to the showing.
  * @throws {BookingError} 409 - If any requested seat is not 'AVAILABLE'.
  */
 export async function reserveSeatedTickets(data: ReserveSeatTicketData): Promise<ReservationSchemaFields> {
-    const {selectedSeating} = data;
+    const {selectedSeating, showing} = data;
+
+    const showingSeats = await SeatMapModel.countDocuments({_id: {$in: selectedSeating}, showing});
+
+    if (showingSeats !== selectedSeating.length) {
+        throw new BookingError({
+            statusCode: 409,
+            message: "Selected seat(s) don't belong to this showing.",
+            errorCode: "ERR_INVALID_RESERVATION",
+        });
+    }
+
     const session = await SeatMapModel.startSession();
     let seating: SeatMapSchemaFields[] = [];
 
     try {
         seating = await session.withTransaction(async () => {
             const {modifiedCount: heldSeats} = await SeatMapModel.updateMany(
-                {_id: {$in: selectedSeating}, status: "AVAILABLE"},
+                {_id: {$in: selectedSeating}, showing, status: "AVAILABLE"},
                 {status: "PENDING"}
             );
 

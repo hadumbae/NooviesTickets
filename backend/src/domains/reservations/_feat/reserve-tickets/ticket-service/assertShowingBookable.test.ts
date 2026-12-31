@@ -5,6 +5,7 @@ import {BookingError} from "@/shared/_errors/reservations/BookingError";
 import {
     assertShowingBookable,
     type BookableShowingFields,
+    checkReservationType,
     checkShowingBookable,
 } from "@/domains/reservations/_feat/reserve-tickets/ticket-service/assertShowingBookable";
 
@@ -54,6 +55,21 @@ describe("checkShowingBookable", () => {
     });
 });
 
+describe("checkReservationType", () => {
+    const seated = showing({config: {isActive: true, canReserveSeats: true}});
+    const general = showing({config: {isActive: true, canReserveSeats: false}});
+
+    it.each([
+        ["seated booking on a seated showing", seated, "RESERVED_SEATS", null],
+        ["general booking on a general showing", general, "GENERAL_ADMISSION", null],
+        ["general booking on a seated showing", seated, "GENERAL_ADMISSION", "ERR_INVALID_RESERVATION_TYPE"],
+        ["seated booking on a general showing", general, "RESERVED_SEATS", "ERR_INVALID_RESERVATION_TYPE"],
+        ["seated booking when canReserveSeats is unset", showing({config: {isActive: true}}), "RESERVED_SEATS", "ERR_INVALID_RESERVATION_TYPE"],
+    ] as const)("%s", (_label, input, type, code) => {
+        expect(codeOf(() => checkReservationType(input, type))).toBe(code);
+    });
+});
+
 describe("assertShowingBookable", () => {
     let mongoServer: MongoMemoryServer;
     const db = () => mongoose.connection.db!;
@@ -66,7 +82,8 @@ describe("assertShowingBookable", () => {
             slug: `showing-${_id}`,
             status: "SCHEDULED",
             startTime: new Date(Date.now() + 86_400_000),
-            config: {isActive: true},
+            movie: new Types.ObjectId(),
+            config: {isActive: true, canReserveSeats: false},
             isDeleted: false,
             deletedAt: null,
             ...fields,
@@ -76,7 +93,7 @@ describe("assertShowingBookable", () => {
 
     const codeFor = async (_id: Types.ObjectId) => {
         try {
-            await assertShowingBookable(_id);
+            await assertShowingBookable(_id, "GENERAL_ADMISSION");
             return null;
         } catch (error) {
             if (error instanceof BookingError) return error.errorCode;
@@ -100,6 +117,18 @@ describe("assertShowingBookable", () => {
 
     it("passes a bookable showing", async () => {
         expect(await codeFor(await addShowing())).toBeNull();
+    });
+
+    it("returns the showing's movie", async () => {
+        const movie = new Types.ObjectId();
+        const _id = await addShowing({movie});
+        const result = await assertShowingBookable(_id, "GENERAL_ADMISSION");
+        expect(result.movie.toString()).toBe(movie.toString());
+    });
+
+    it("refuses a booking type the showing doesn't take", async () => {
+        expect(await codeFor(await addShowing({config: {isActive: true, canReserveSeats: true}})))
+            .toBe("ERR_INVALID_RESERVATION_TYPE");
     });
 
     it("treats a soft-deleted showing as not found", async () => {
