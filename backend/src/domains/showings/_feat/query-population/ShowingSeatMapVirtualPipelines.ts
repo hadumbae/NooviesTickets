@@ -8,7 +8,7 @@ import type {VirtualPipelineStages} from "@/shared/_types";
 export const ShowingSeatMapVirtualPipelines: VirtualPipelineStages = [
     {
         $lookup: {
-            from: "SeatMaps",
+            from: "seatmaps",
             localField: "_id",
             foreignField: "showing",
             as: "_sms",
@@ -22,7 +22,7 @@ export const ShowingSeatMapVirtualPipelines: VirtualPipelineStages = [
                     $filter: {
                         input: "$_sms",
                         as: "usc",
-                        cond: {$eq: ["$usc.status", "UNAVAILABLE"]},
+                        cond: {$eq: ["$$usc.status", "UNAVAILABLE"]},
                     },
                 },
             },
@@ -31,7 +31,7 @@ export const ShowingSeatMapVirtualPipelines: VirtualPipelineStages = [
                     $filter: {
                         input: "$_sms",
                         as: "asc",
-                        cond: {$eq: ["$asc.status", "AVAILABLE"]},
+                        cond: {$eq: ["$$asc.status", "AVAILABLE"]},
                     },
                 },
             },
@@ -40,7 +40,7 @@ export const ShowingSeatMapVirtualPipelines: VirtualPipelineStages = [
                     $filter: {
                         input: "$_sms",
                         as: "rsc",
-                        cond: {$eq: ["$rsc.status", "RESERVED"]},
+                        cond: {$eq: ["$$rsc.status", "RESERVED"]},
                     },
                 },
             },
@@ -49,7 +49,7 @@ export const ShowingSeatMapVirtualPipelines: VirtualPipelineStages = [
                     $filter: {
                         input: "$_sms",
                         as: "ssc",
-                        cond: {$eq: ["$ssc.status", "SOLD"]},
+                        cond: {$eq: ["$$ssc.status", "SOLD"]},
                     },
                 },
             },

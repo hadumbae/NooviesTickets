@@ -16,20 +16,36 @@ import type {TheatreSnapshotSchemaFields} from "@/domains/theatres/_models/theat
 
 /** Core schema fields for a theatre showing. */
 export type ShowingSchemaFields = BaseSoftDeleteModel & {
+    /** When the showing starts. Bookings close at this time. */
     startTime: Date;
+    /** When the showing ends; after `startTime`. */
     endTime: Date;
+    /** IANA zone the showing's times are shown in. */
     timezone: IANATimezone;
+    /** Price of one general-admission ticket. */
     ticketPrice: number;
+    /** Spoken language (ISO 639-1). */
     language: ISO6391LanguageCode;
+    /** Subtitle languages (ISO 639-1); at least one. */
     subtitleLanguages: ISO6391LanguageCode[];
+    /** The movie being shown. */
     movie: Types.ObjectId;
+    /** The theatre hosting the showing. */
     theatre: Types.ObjectId;
+    /** The screen it plays on. */
     screen: Types.ObjectId;
+    /** Lifecycle status. Only `SCHEDULED` showings can be booked. */
     status: ShowingStatus;
+    /** Booking switches: active, reserved seating, special event. */
     config: ShowingConfigSchemaFields;
+    /** Copy of the theatre's location. */
     location: LocationSchemaFields;
+    /** URL slug, generated from the movie title. */
     slug: string;
+    /** The theatre's details when the showing was created; never changes. */
     theatreSnapshot: TheatreSnapshotSchemaFields;
+    /** Written by every general-admission booking so concurrent ones run in turn; hidden from queries. */
+    bookingLock?: number;
 }
 
 /** Representation of a showing with joined theatre, screen, and movie details. */

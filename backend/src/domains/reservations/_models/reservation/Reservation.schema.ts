@@ -56,6 +56,8 @@ export const ReservationSchema = new Schema<
      */
     selectedSeating: {
         type: [{type: Schema.Types.ObjectId, ref: "SeatMap"}],
+        /** No `[]` default: general admission bookings that leave it out would fail the check below. */
+        default: undefined,
         validate: {
             message: "Must be a non-empty array.",
             validator: (arr: unknown) =>
