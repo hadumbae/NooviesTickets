@@ -31,6 +31,7 @@ import {ShowingPopulationPaths} from "@/domains/showings/_feat/query-population"
 import {ShowingPopulationPipelines} from "@/domains/showings/_feat/query-population/ShowingPopulationPipelines";
 import {ShowingSeatMapVirtualPipelines} from "@/domains/showings/_feat/query-population/ShowingSeatMapVirtualPipelines";
 import {buildShowingDerivedFields} from "@/domains/showings/_feat/crud/buildShowingDerivedFields";
+import {validateNoScreenOverlap} from "@/domains/showings/_feat/schedule-guards/validateNoScreenOverlap";
 
 const authCRUDMiddleware = buildAuthCRUDQueryStageMiddleware({
     matchSchema: ShowingQueryMatchStageSchema,
@@ -57,7 +58,7 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
         /** Creation of a new showtime entry. */
         path: `/item`,
         method: "post",
-        middleware: [isAuth, isAdmin, validateZodSchema(ShowingInputSchema)],
+        middleware: [isAuth, isAdmin, validateZodSchema(ShowingInputSchema), validateNoScreenOverlap],
         handler: create
     },
     {
@@ -78,7 +79,13 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
         /** Update of showtime details (e.g., status changes, price updates, or time shifts). */
         path: `/item/:_id`,
         method: "patch",
-        middleware: [isAuth, isAdmin, validateRequestConfig({schema: IDRouteConfigSchema}), validateZodSchema(ShowingInputSchema)],
+        middleware: [
+            isAuth,
+            isAdmin,
+            validateRequestConfig({schema: IDRouteConfigSchema}),
+            validateZodSchema(ShowingInputSchema),
+            validateNoScreenOverlap,
+        ],
         handler: update
     },
     {
