@@ -9,7 +9,7 @@ import {buildCRUDRoutes, type CRUDRoute} from "@/shared/_feat/generic-crud/route
 import {isAuth} from "@/domains/authentication/_middleware/isAuth";
 import {isAdmin} from "@/domains/authentication/_middleware/isAdmin";
 import {buildAuthCRUDQueryStageMiddleware, buildUnsetFields} from "@/shared/_feat/middleware";
-import {create, destroy, find, findById, paginated, update} from "@/shared/_feat/generic-crud/path-handlers";
+import {create, find, findById, paginated} from "@/shared/_feat/generic-crud/path-handlers";
 import {validateZodSchema} from "@/shared/_utils/schema/validators/validateZodSchema";
 import {validateRequestConfig} from "@/shared/_utils/schema/validators/validateRequestConfig";
 import {IDRouteConfigSchema} from "@/shared/_schema/route-config";
@@ -17,7 +17,9 @@ import asyncHandler from "@/shared/_utils/handlers/asyncHandler";
 import {aggregate} from "@/shared/_feat/generic-aggregate";
 import type {SeatMapSchemaFields} from "@/domains/seatmaps/_models/seat-map/SeatMap.types";
 import {SeatMapModel} from "@/domains/seatmaps/_models/seat-map/SeatMap.model";
-import {SeatMapInputSchema} from "@/domains/seatmaps/_feat/validate-submit/SeatMapInputSchema";
+import {ManualSeatMapCreateInputSchema, SeatMapInputSchema} from "@/domains/seatmaps/_feat/validate-submit/SeatMapInputSchema";
+import {validateSeatMapSeat} from "@/domains/seatmaps/_feat/manage-seat-maps/validateSeatMapSeat";
+import {deleteSeatMapHandler, updateSeatMapHandler} from "@/domains/seatmaps/_feat/manage-seat-maps/seatMapRouteHandlers";
 import {SeatMapQueryMatchStageSchema, SeatMapQuerySortStageSchema} from "@/domains/seatmaps/_feat/validate-query";
 import {SeatMapPopulationPaths} from "@/domains/seatmaps/_feat/query-population";
 import {handleDuplicateIndex} from "@/domains/seatmaps/_models/seat-map/SeatMap.handlers";
@@ -55,10 +57,10 @@ const routes: CRUDRoute<SeatMapSchemaFields>[] = [
         handler: paginated
     },
     {
-        /** Manual creation of a seat map entry (typically handled by automated scheduling logic). */
+        /** Manual creation of a seat map entry (typically handled by automated scheduling logic). Real seats on the showing's screen only. */
         path: `/item`,
         method: "post",
-        middleware: [isAuth, isAdmin, validateZodSchema(SeatMapInputSchema), hasReferences],
+        middleware: [isAuth, isAdmin, validateZodSchema(ManualSeatMapCreateInputSchema), hasReferences, validateSeatMapSeat],
         handler: create
     },
     {
@@ -69,7 +71,7 @@ const routes: CRUDRoute<SeatMapSchemaFields>[] = [
         handler: findById
     },
     {
-        /** Update of a seat's availability, status, or pricing for a specific showing. */
+        /** Update of a seat's prices, or its availability while it isn't booked. Seat and showing are fixed. */
         path: `/item/:_id`,
         method: "patch",
         middleware: [
@@ -80,14 +82,14 @@ const routes: CRUDRoute<SeatMapSchemaFields>[] = [
             hasReferences,
             buildUnsetFields({model: SeatMapModel, keys: ["overridePrice"]}),
         ],
-        handler: update
+        handler: updateSeatMapHandler
     },
     {
-        /** Permanent removal of a seat mapping entry. */
+        /** Permanent removal of a seat mapping entry that isn't booked. */
         path: `/item/:_id`,
         method: "delete",
         middleware: [isAuth, isAdmin, validateRequestConfig({schema: IDRouteConfigSchema})],
-        handler: destroy
+        handler: deleteSeatMapHandler
     },
 ];
 

@@ -1,35 +1,36 @@
 /**
- * @fileoverview Functionality to toggle the availability status of a seat map document.
+ * @fileoverview Switches a seat map between available and unavailable.
  */
 
 import {Types} from "mongoose";
 import type {SeatMapSchemaFields} from "@/domains/seatmaps/_models/seat-map/SeatMap.types";
 import {SeatMapModel} from "@/domains/seatmaps/_models/seat-map/SeatMap.model";
 import {SeatMapPopulationPaths} from "@/domains/seatmaps/_feat/query-population";
-import createHttpError from "http-errors";
+import {
+    ManuallySettableSeatMapStatuses,
+    throwSeatMapMissingOrBooked,
+} from "@/domains/seatmaps/_feat/manage-seat-maps/adminSeatMapRules";
 
-/** Configuration containing the unique identifier for the seat map. */
 type ToggleConfig = {
     _id: Types.ObjectId;
 }
 
 /**
- * Switches a seat map status between AVAILABLE and UNAVAILABLE.
+ * Flips a seat map between `AVAILABLE` and `UNAVAILABLE` and returns it populated.
+ *
+ * The check and the flip are one write, so a seat booked in between is never switched off.
+ *
+ * @throws {HttpError} 404 - If the seat map doesn't exist.
+ * @throws {HttpError} 409 - If the seat is booked.
  */
 export async function toggleSeatMapAvailability({_id}: ToggleConfig): Promise<SeatMapSchemaFields> {
-    const seatMap = await SeatMapModel.findById(_id).populate(SeatMapPopulationPaths);
-    if (!seatMap) throw createHttpError(404, "Seat Map not found.");
-
-    const {status} = seatMap;
-
-    if (status !== "AVAILABLE" && status !== "UNAVAILABLE") return seatMap;
-    const newStatus = status === "UNAVAILABLE" ? "AVAILABLE" : "UNAVAILABLE";
-
-    const updatedSeatMap = await SeatMapModel
-        .findByIdAndUpdate(_id, {status: newStatus}, {new: true})
+    const updated = await SeatMapModel
+        .findOneAndUpdate(
+            {_id, status: {$in: ManuallySettableSeatMapStatuses}},
+            [{$set: {status: {$cond: [{$eq: ["$status", "AVAILABLE"]}, "UNAVAILABLE", "AVAILABLE"]}}}],
+            {new: true},
+        )
         .populate(SeatMapPopulationPaths);
 
-    if (!updatedSeatMap) throw createHttpError(404, "Seat Map not found for update.");
-
-    return updatedSeatMap;
+    return updated ?? throwSeatMapMissingOrBooked(_id, "switched off");
 }
