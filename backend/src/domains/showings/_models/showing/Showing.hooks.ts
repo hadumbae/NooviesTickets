@@ -8,18 +8,14 @@ import type {ShowingSchemaFields} from "./Showing.types.js";
 import {fetchRequiredModelDocument} from "@/shared/_utils/mongoose/fetchRequiredModelDocument";
 import {TheatreModel} from "@/domains/theatres/_models/theatre";
 import {ShowingVirtualPopulationPaths} from "@/domains/showings/_feat/query-population";
-import {createShowingSeatMap} from "@/domains/seatmaps/_feat/manage-showing-seat-maps";
 import {ShowingSeatMapVirtualPipelines} from "@/domains/showings/_feat/query-population/ShowingSeatMapVirtualPipelines";
 import {SeatMapModel} from "@/domains/seatmaps/_models/seat-map/SeatMap.model";
 import type {MovieSchemaFields} from "@/domains/movies/_models/movie";
 import {MovieModel} from "@/domains/movies/_models/movie";
 import type {DocumentType} from "@/shared/_types/mongoose/DocumentType";
 import {generateSlug} from "@noovies-tickets/common";
-import {addShowingExpiryJob} from "@/domains/showings/_feat/showing-redis/service/addShowingExpiryJob";
 import {removeShowingExpiryJob} from "@/domains/showings/_feat/showing-redis/service/removeShowingExpiryJob";
 import createHttpError from "http-errors";
-import {setReservationRunningJob} from "@/domains/reservations/_feat/showing-lifecycle/setReservationRunningJob";
-import {setReservationCompletedJob} from "@/domains/reservations/_feat/showing-lifecycle/setReservationCompletedJob";
 import {assertNoLiveReservations} from "@/domains/showings/_feat/delete-guards/assertNoLiveReservations";
 
 ShowingSchema.pre("validate", {document: true}, async function () {
@@ -43,43 +39,6 @@ ShowingSchema.pre("validate", {document: true}, async function () {
         });
 
         this.slug = generateSlug(movie.title);
-    }
-});
-
-ShowingSchema.pre("save", {document: true}, function () {
-    (this as any)._wasNew = this.isNew;
-});
-
-ShowingSchema.post("save", {document: true}, async function (doc: HydratedDocument<ShowingSchemaFields>) {
-    if (!doc._id) {
-        return;
-    }
-
-    if ((doc as any)._wasNew) {
-        await createShowingSeatMap({showingID: doc._id});
-
-        await addShowingExpiryJob({_id: doc._id, job: "start", time: doc.startTime});
-        await addShowingExpiryJob({_id: doc._id, job: "complete", time: doc.endTime});
-
-        return;
-    }
-
-    try {
-        if (doc.isModified("startTime") && doc.status !== "CANCELLED" && doc.status !== "COMPLETED") {
-            await removeShowingExpiryJob({_id: doc._id, job: "start"});
-            await addShowingExpiryJob({_id: doc._id, job: "start", time: doc.startTime});
-
-            await setReservationRunningJob({_id: doc._id, time: doc.startTime});
-        }
-
-        if (doc.isModified("endTime") && doc.status !== "CANCELLED" && doc.status !== "COMPLETED") {
-            await removeShowingExpiryJob({_id: doc._id, job: "complete"});
-            await addShowingExpiryJob({_id: doc._id, job: "complete", time: doc.endTime});
-
-            await setReservationCompletedJob({_id: doc._id, time: doc.endTime});
-        }
-    } catch (error) {
-        throw createHttpError(500, "Showing Updated, But Failed To Update Queue");
     }
 });
 

@@ -9,15 +9,6 @@ import {buildCRUDRoutes, type CRUDRoute} from "@/shared/_feat/generic-crud/route
 import {isAuth} from "@/domains/authentication/_middleware/isAuth";
 import {isAdmin} from "@/domains/authentication/_middleware/isAdmin";
 import {buildAuthCRUDQueryStageMiddleware} from "@/shared/_feat/middleware";
-import {
-    create,
-    destroy,
-    find,
-    findById,
-    findBySlug,
-    paginated, softDelete,
-    update
-} from "@/shared/_feat/generic-crud/path-handlers";
 import {validateZodSchema} from "@/shared/_utils/schema/validators/validateZodSchema";
 import {validateRequestConfig} from "@/shared/_utils/schema/validators/validateRequestConfig";
 import {IDRouteConfigSchema, SlugRouteConfigSchema} from "@/shared/_schema/route-config";
@@ -32,6 +23,8 @@ import {ShowingPopulationPipelines} from "@/domains/showings/_feat/query-populat
 import {ShowingSeatMapVirtualPipelines} from "@/domains/showings/_feat/query-population/ShowingSeatMapVirtualPipelines";
 import {buildShowingDerivedFields} from "@/domains/showings/_feat/crud/buildShowingDerivedFields";
 import {validateNoScreenOverlap} from "@/domains/showings/_feat/schedule-guards/validateNoScreenOverlap";
+import {destroy, find, findById, findBySlug, paginated, softDelete,} from "@/shared/_feat/generic-crud/path-handlers";
+import {createShowingHandler, updateShowingHandler} from "@/domains/showings/_feat/crud/showingRouteHandlers";
 
 const authCRUDMiddleware = buildAuthCRUDQueryStageMiddleware({
     matchSchema: ShowingQueryMatchStageSchema,
@@ -55,11 +48,11 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
         handler: paginated
     },
     {
-        /** Creation of a new showtime entry. */
+        /** Creation of a new showtime entry, with its seat maps and queue jobs. */
         path: `/item`,
         method: "post",
         middleware: [isAuth, isAdmin, validateZodSchema(ShowingInputSchema), validateNoScreenOverlap],
-        handler: create
+        handler: createShowingHandler
     },
     {
         /** Retrieval of a specific showing by its MongoDB Object ID. */
@@ -76,7 +69,7 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
         handler: findBySlug
     },
     {
-        /** Update of showtime details (e.g., status changes, price updates, or time shifts). */
+        /** Update of showtime details (e.g., status changes, price updates, or time shifts); resyncs its queue jobs. */
         path: `/item/:_id`,
         method: "patch",
         middleware: [
@@ -86,7 +79,7 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
             validateZodSchema(ShowingInputSchema),
             validateNoScreenOverlap,
         ],
-        handler: update
+        handler: updateShowingHandler
     },
     {
         /** Cancellation/Removal of a scheduled showing. */
