@@ -10,6 +10,8 @@ import {
 } from "@/domains/reservations/_feat/assert-reservations";
 import type {DocumentType} from "@/shared/_types/mongoose/DocumentType";
 import type {ReservationSchemaFields} from "@/domains/reservations/_models/reservation";
+import {BookingError} from "@/shared/_errors/reservations/BookingError";
+import {transitionReservationStatus} from "@/domains/reservations/_feat/model-lifecycle/transition-status";
 
 /** Identifiers required to securely scope a cancellation request. */
 export type CancelClientReservationParams = {
@@ -18,7 +20,11 @@ export type CancelClientReservationParams = {
 };
 
 /**
- * Orchestrates the cancellation of a reservation and release of inventory.
+ * Cancels the user's own reservation and releases its seats.
+ *
+ * @throws {BookingError} 404 - If the reservation is not found.
+ * @throws {BookingError} 403 - If the reservation isn't the user's.
+ * @throws {BookingError} 409 - If the reservation changed while being cancelled.
  */
 export async function cancelClientReservation(
     {userID, reservationID}: CancelClientReservationParams
@@ -26,17 +32,24 @@ export async function cancelClientReservation(
     const reservation = await assertReservationExists(reservationID);
     assertReservationOwnership({userID, reservation});
 
-    const {status: resStatus} = reservation;
+    if (reservation.status !== "RESERVED" && reservation.status !== "PAID") return reservation;
 
-    if (resStatus === "CANCELLED") return reservation;
+    const cancelled = await transitionReservationStatus({
+        _id: reservation._id,
+        from: ["RESERVED", "PAID"],
+        where: {user: userID},
+        set: {status: "CANCELLED", dateCancelled: new Date()},
+    });
 
-    if (resStatus === "RESERVED" || resStatus === "PAID") {
-        reservation.status = "CANCELLED";
-        reservation.dateCancelled = new Date();
-
-        await reservation.save();
-        await afterReservationStatusChange(reservation);
+    if (!cancelled) {
+        throw new BookingError({
+            statusCode: 409,
+            errorCode: "ERR_INVALID_RESERVATION",
+            message: "The reservation changed while being cancelled. Refresh it and try again.",
+        });
     }
 
-    return reservation;
+    await afterReservationStatusChange(cancelled);
+
+    return cancelled;
 }
