@@ -38,12 +38,12 @@ export function ShowingSubmitFormStatusFieldset(
         }),
         field({
             key: "status",
+            disabled: true,
             element: <ShowingStatusHookFormSelect
                 name="status"
                 label="Status"
                 control={control}
                 description="Set by the system; it cannot be changed here."
-                disabled={true}
             />
         }),
         field({
