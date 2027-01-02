@@ -15,17 +15,21 @@ import {aggregate} from "@/shared/_feat/generic-aggregate";
 const matchSchema = ReservationQueryMatchStageSchema;
 const sortSchema = ReservationQuerySortStageSchema;
 
+/**
+ * Admin-only reservation routes. Customers read their own reservations through
+ * `ReservationClientFetchRoutes` (`/api/v1/feat/fetch-client-reservations`).
+ */
 const routes: CRUDRoute<ReservationSchemaFields>[] = [
     {
         path: `/item/:_id`,
         method: "get",
-        middleware: [isAuth, validateRequestConfig({schema: IDRouteConfigSchema})],
+        middleware: [isAuth, isAdmin, validateRequestConfig({schema: IDRouteConfigSchema})],
         handler: findById
     },
     {
         path: `/item/:slug/slug`,
         method: "get",
-        middleware: [isAuth, validateRequestConfig({schema: SlugRouteConfigSchema})],
+        middleware: [isAuth, isAdmin, validateRequestConfig({schema: SlugRouteConfigSchema})],
         handler: findBySlug
     },
     {
@@ -44,7 +48,7 @@ const router: Router = buildCRUDRoutes<ReservationSchemaFields>({
 
 router.get(
     "/query",
-    buildAuthCRUDQueryStageMiddleware({matchSchema, sortSchema}),
+    buildAuthCRUDQueryStageMiddleware({matchSchema, sortSchema, adminOnly: true}),
     asyncHandler(aggregate({model: ReservationModel})),
 );
 
