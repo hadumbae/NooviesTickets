@@ -22,11 +22,15 @@ describe("ReservationCRUDRoutes", () => {
         ["get", "/item/:_id"],
         ["get", "/item/:slug/slug"],
         ["get", "/query"],
-        ["delete", "/item/:_id"],
     ])("%s %s requires an admin, checked right after login", (method, path) => {
         const handlers = handlersFor(ReservationCRUDRoutes, method, path);
 
         expect(handlers[0]).toBe(isAuth);
         expect(handlers[1]).toBe(isAdmin);
+    });
+
+    it("has no delete route, so reservations end by cancel, refund or expiry", () => {
+        const deletes = (ReservationCRUDRoutes.stack as Layer[]).filter(({route}) => route?.methods.delete);
+        expect(deletes).toEqual([]);
     });
 });
