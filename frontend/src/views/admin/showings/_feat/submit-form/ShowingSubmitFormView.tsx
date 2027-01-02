@@ -32,13 +32,14 @@ import {MultiStepForm, MultiStepFormCurrentStep, MultiStepFormView} from "@/view
 type ViewProps = {
     disableFields?: DisableFields<ShowingFormValues>;
     hideFields?: HideFields<ShowingFormValues>;
+    submitLabel?: string;
 };
 
 /**
  * Orchestrates the multi-step submission process for showings.
  */
 export function ShowingSubmitFormView(
-    {disableFields, hideFields}: ViewProps
+    {disableFields, hideFields, submitLabel}: ViewProps
 ): ReactElement {
     const steps: FormStep<ShowingFormValues>[] = [
         {
@@ -87,7 +88,7 @@ export function ShowingSubmitFormView(
 
     return (
         <MultiStepForm stepMeta={stepMeta}>
-            <MultiStepFormView>
+            <MultiStepFormView submitLabel={submitLabel}>
                 <MultiStepFormCurrentStep steps={steps}/>
             </MultiStepFormView>
         </MultiStepForm>

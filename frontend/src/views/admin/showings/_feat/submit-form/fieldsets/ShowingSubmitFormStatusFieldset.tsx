@@ -1,5 +1,5 @@
 /**
- * @fileoverview Fieldset for managing showing status, pricing, and configuration flags.
+ * @fileoverview Fieldset for showing status, pricing and configuration flags.
  */
 
 import {ReactElement} from 'react';
@@ -12,7 +12,9 @@ import {cn, createFormFieldConfig, renderFields, useBaseMultiStepFormContext} fr
 import {ShowingStatusHookFormSelect} from "@/views/admin/showings/_feat/form-inputs";
 
 /**
- * Form fieldset for showing status and configuration.
+ * Form fieldset for showing status, pricing and configuration.
+ *
+ * Status is shown but always disabled: it is never submitted, as the backend sets it.
  */
 export function ShowingSubmitFormStatusFieldset(
     {disableFields, className}: Omit<FormFieldsetProps<ShowingFormValues>, "isNestedView">
@@ -40,7 +42,8 @@ export function ShowingSubmitFormStatusFieldset(
                 name="status"
                 label="Status"
                 control={control}
-                description="The current status of the showing."
+                description="Set by the system; it cannot be changed here."
+                disabled={true}
             />
         }),
         field({

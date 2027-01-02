@@ -4,11 +4,16 @@
 
 import {z} from "zod";
 import {DateTime} from "luxon";
-import {ISO6391LanguageCodeSchema, PositiveNumberSchema, DateOnlyStringSchema, TimeStringSchema, IANATimezoneSchema, ShowingStatusSchema} from "@noovies-tickets/common";
+import {ISO6391LanguageCodeSchema, PositiveNumberSchema, DateOnlyStringSchema, TimeStringSchema, IANATimezoneSchema} from "@noovies-tickets/common";
 import {ShowingConfigInputSchema} from "@/domains/showings/_feat/validate-submit/ShowingConfigInputSchema";
 import {ObjectIdSchema} from "@/shared/_schema/mongoose/ObjectIdSchema";
 
-/** Schema for validating showing input and transforming date strings into UTC JS Dates. */
+/**
+ * Schema for validating showing input and transforming date strings into UTC JS Dates.
+ *
+ * `status` is not accepted: new showings start as `SCHEDULED`, the queue jobs move them to
+ * `RUNNING` and `COMPLETED`, and cancelling goes through the cancel action.
+ */
 export const ShowingInputSchema = z.object({
     startAtDate: DateOnlyStringSchema,
     startAtTime: TimeStringSchema,
@@ -28,8 +33,6 @@ export const ShowingInputSchema = z.object({
     movie: ObjectIdSchema,
     theatre: ObjectIdSchema,
     screen: ObjectIdSchema,
-
-    status: ShowingStatusSchema,
 
     config: ShowingConfigInputSchema,
 }).superRefine((values, ctx) => {

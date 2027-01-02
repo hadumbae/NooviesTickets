@@ -21,8 +21,9 @@ export type ShowingFormDetailValues = AnyValues<ShowingFormDetails>
 /** Values for the showing date and time form section. */
 export type ShowingFormDateTimeValues = AnyValues<ShowingFormDateTimes>;
 
-/** Composite values for the entire showing form including theatre location metadata. */
+/** Composite values for the entire showing form including display-only fields (status and theatre location). */
 export type ShowingFormValues = AnyValues<ShowingFormData> & {
+    status: any;
     theatreCity: any;
     theatreState: any;
     theatreCountry: any;

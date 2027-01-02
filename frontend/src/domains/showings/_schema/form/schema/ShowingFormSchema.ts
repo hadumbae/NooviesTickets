@@ -12,14 +12,14 @@ import {DateTime} from "luxon";
 import {z} from "zod";
 
 /**
- * Combined showing form schema that strips location fields and validates
- * chronological order of start and end times.
+ * Combined showing form schema that strips display-only fields (theatre location and
+ * `status`) and validates chronological order of start and end times.
  */
 export const ShowingFormSchema = ShowingFormDetailSchema
     .merge(ShowingFormLanguageSchema)
     .merge(ShowingFormDateTimeSchema)
     .merge(ShowingFormStatusSchema)
-    .transform(({theatreCity, theatreState, theatreCountry, ...rest}) => rest)
+    .transform(({theatreCity, theatreState, theatreCountry, status, ...rest}) => rest)
     .superRefine((values, ctx) => {
         const {startAtTime, startAtDate, endAtTime, endAtDate} = values;
 

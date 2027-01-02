@@ -46,7 +46,7 @@ export function ShowingEditPageContent(
                         onSubmitSuccess={(updated: ShowingDetails) => navigate({slug: updated.slug})}
                         editEntity={editEntity}
                     >
-                        <ShowingSubmitFormView/>
+                        <ShowingSubmitFormView submitLabel="Update Showing"/>
                     </ShowingSubmitForm>
                 </CardContent>
             </Card>

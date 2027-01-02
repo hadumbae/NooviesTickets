@@ -69,7 +69,7 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
         handler: findBySlug
     },
     {
-        /** Update of showtime details (e.g., status changes, price updates, or time shifts); resyncs its queue jobs. */
+        /** Update of showtime details (e.g., price updates or time shifts); resyncs its queue jobs. Status is not editable here. */
         path: `/item/:_id`,
         method: "patch",
         middleware: [

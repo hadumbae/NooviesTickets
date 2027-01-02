@@ -116,6 +116,7 @@ export const ShowingSchema = new Schema<ShowingSchemaFields, ShowingSchemaModel,
                 message: "Invalid Showing status.",
             },
             required: [true, "Status is required."],
+            default: "SCHEDULED",
         },
 
         /**

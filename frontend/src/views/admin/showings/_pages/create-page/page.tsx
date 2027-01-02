@@ -25,7 +25,7 @@ export function ShowingCreatePage(): ReactElement {
         <PageFlexWrapper>
             <PageHeader
                 title="Create Showings"
-                description="Enter details and press on `Submit` to create showings."
+                description="Enter details and press on `Create Showing` to create showings."
                 breadcrumbs={<ShowingCreateBreadcrumbs/>}
             />
 
@@ -36,7 +36,7 @@ export function ShowingCreatePage(): ReactElement {
                         onSubmitSuccess={onShowingCreated}
                         resetOnSuccess={true}
                     >
-                        <ShowingSubmitFormView/>
+                        <ShowingSubmitFormView submitLabel="Create Showing"/>
                     </ShowingSubmitForm>
                 </CardContent>
             </Card>
