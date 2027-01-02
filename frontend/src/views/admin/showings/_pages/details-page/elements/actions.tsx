@@ -1,10 +1,11 @@
 /**
- * @fileoverview Action container for the Showing details page providing deletion capabilities.
+ * @fileoverview Action container for the Showing details page providing cancel and delete dialogs.
  */
 
-import {ReactElement} from "react";
+import {Dispatch, ReactElement, SetStateAction} from "react";
 import {ObjectIdString} from "@noovies-tickets/common";
 import {ShowingDeleteWarningDialog} from "@/views/admin/showings/_feat/showing-delete-warning";
+import {ShowingCancelWarningDialog} from "@/views/admin/showings/_feat/showing-cancel-warning";
 import {useNavigateToShowingIndex} from "@/domains/showings/_feat/navigation";
 import {useIsDeletingUIContext, useIsDeletingUIContextActions} from "@/shared/_ctx/ui";
 
@@ -12,13 +13,15 @@ import {useIsDeletingUIContext, useIsDeletingUIContextActions} from "@/shared/_c
 type ActionProps = {
     className?: string
     showingID: ObjectIdString;
+    isCancelling: boolean;
+    setIsCancelling: Dispatch<SetStateAction<boolean>>;
 };
 
 /**
- * Renders action triggers for a specific showing, including the delete warning dialog.
+ * Renders the action dialogs for a specific showing: cancel and delete.
  */
 export function ShowingDetailsPageActions(
-    {className, showingID}: ActionProps
+    {className, showingID, isCancelling, setIsCancelling}: ActionProps
 ): ReactElement {
     const isDeleting = useIsDeletingUIContext();
     const {toggle: toggleDeleting} = useIsDeletingUIContextActions();
@@ -27,6 +30,12 @@ export function ShowingDetailsPageActions(
 
     return (
         <div className={className}>
+            <ShowingCancelWarningDialog
+                _id={showingID}
+                isOpen={isCancelling}
+                setIsOpen={setIsCancelling}
+            />
+
             <ShowingDeleteWarningDialog
                 _id={showingID}
                 isOpen={isDeleting}

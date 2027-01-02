@@ -15,6 +15,7 @@ import {ShowingStatusHookFormSelect} from "@/views/admin/showings/_feat/form-inp
  * Form fieldset for showing status, pricing and configuration.
  *
  * Status is shown but always disabled: it is never submitted, as the backend sets it.
+ * Cancelling goes through the cancel action on the showing's details page.
  */
 export function ShowingSubmitFormStatusFieldset(
     {disableFields, className}: Omit<FormFieldsetProps<ShowingFormValues>, "isNestedView">
@@ -43,7 +44,7 @@ export function ShowingSubmitFormStatusFieldset(
                 name="status"
                 label="Status"
                 control={control}
-                description="Set by the system; it cannot be changed here."
+                description="Set by the system. To cancel, use Cancel Showing on the showing's details page."
             />
         }),
         field({

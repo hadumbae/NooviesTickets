@@ -12,11 +12,12 @@ import {useIsDeletingUIContextActions} from "@/shared/_ctx/ui";
 type OptionProps = {
     children?: ReactNode;
     showingSlug: SlugString;
+    onCancel?: () => void;
 };
 
-/** Renders a popover with edit and delete actions for a movie showing. */
+/** Renders a popover with edit, cancel and delete actions for a movie showing. */
 export function ShowingDetailsPageToggles(
-    {children, showingSlug}: OptionProps
+    {children, showingSlug, onCancel}: OptionProps
 ): ReactElement {
     const {open: openDeleting} = useIsDeletingUIContextActions();
 
@@ -34,10 +35,15 @@ export function ShowingDetailsPageToggles(
                     Edit
                 </LoggedLink>
 
-                <Button
-                    variant="link"
-                    onClick={() => openDeleting()}
-                >
+                {
+                    onCancel && (
+                        <Button variant="link" onClick={onCancel}>
+                            Cancel Showing
+                        </Button>
+                    )
+                }
+
+                <Button variant="link" onClick={() => openDeleting()}>
                     Delete
                 </Button>
             </PopoverContent>

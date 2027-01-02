@@ -2,7 +2,7 @@
  * @fileoverview Main content layout for the Showing Details admin page.
  */
 
-import {ReactElement, useEffect} from "react";
+import {ReactElement, useEffect, useState} from "react";
 import {PageFlexWrapper, PageSectionHeader} from "@/views/shared/_comp/page";
 import {ShowingDetailsViewData} from "@/views/admin/showings/_feat";
 import {ShowingDetailsPageSeatingSection} from "@/views/admin/showings/_pages/details-page/sections";
@@ -33,10 +33,13 @@ type ContentPage = ShowingDetailsViewData & {
 export function ShowingDetailsPageContent(
     {showing, seating, theatre, screen, movie, setTitle}: ContentPage
 ): ReactElement {
-    const {_id: showingID, slug: showingSlug, startTime, timezone} = showing;
+    const {_id: showingID, slug: showingSlug, startTime, timezone, status} = showing;
     const {name: theatreName} = theatre;
     const {name: screenName} = screen;
     const {title: movieTitle, releaseDate} = movie;
+
+    const [isCancelling, setIsCancelling] = useState<boolean>(false);
+    const canCancel = status === "SCHEDULED" || status === "SOLD_OUT";
 
     useJoinShowingRoom({
         showingId: showing._id,
@@ -61,7 +64,10 @@ export function ShowingDetailsPageContent(
                     />
                 }
                 actions={
-                    <ShowingDetailsPageToggles showingSlug={showingSlug}>
+                    <ShowingDetailsPageToggles
+                        showingSlug={showingSlug}
+                        onCancel={canCancel ? () => setIsCancelling(true) : undefined}
+                    >
                         <IconButton icon={Ellipsis}/>
                     </ShowingDetailsPageToggles>
                 }
@@ -100,6 +106,8 @@ export function ShowingDetailsPageContent(
 
             <ShowingDetailsPageActions
                 showingID={showingID}
+                isCancelling={isCancelling}
+                setIsCancelling={setIsCancelling}
                 className="hidden"
             />
         </PageFlexWrapper>
