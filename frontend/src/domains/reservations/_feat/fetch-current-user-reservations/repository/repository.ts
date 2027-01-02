@@ -11,6 +11,7 @@ import {
     FetchClientReservationsBaseURL
 } from "@/domains/reservations/_feat//fetch-current-user-reservations/repository/baseURL";
 import {
+    GetFetchUserReservationBySlugConfig,
     GetFetchUserReservationsConfig
 } from "@/domains/reservations/_feat/fetch-current-user-reservations/repository/repository.types.ts";
 
@@ -24,6 +25,22 @@ export const getFetchUserReservations = async (
         baseURL: FetchClientReservationsBaseURL,
         path: "/user/paginated",
         queries: {page, perPage, ...queries},
+    });
+
+    return handleFetchOperation({method: "GET", url});
+};
+
+/**
+ * Fetches one of the authenticated user's own reservations by slug.
+ * The backend returns a 404 for a reservation that belongs to someone else.
+ */
+export const getFetchUserReservationBySlug = async <TReturns = unknown>(
+    {slug, config}: GetFetchUserReservationBySlugConfig
+): Promise<FetchRequestReturns<TReturns>> => {
+    const url = buildURL({
+        baseURL: FetchClientReservationsBaseURL,
+        path: `/user/slug/${slug}`,
+        queries: config,
     });
 
     return handleFetchOperation({method: "GET", url});

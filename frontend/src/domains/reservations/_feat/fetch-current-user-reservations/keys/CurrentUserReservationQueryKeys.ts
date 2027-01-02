@@ -9,5 +9,6 @@ export const CurrentUserReservationQueryKeys = buildQueryKey(
     ["reservations", "list"],
     {
         "currentUser": ["current-user"],
+        "slug": ["current-user", "slug"],
     }
 );

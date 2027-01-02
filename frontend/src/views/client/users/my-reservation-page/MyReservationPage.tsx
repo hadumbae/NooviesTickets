@@ -5,7 +5,7 @@
 import {useSetPageTitle} from "@/shared/_feat";
 import {SlugRouteParamObject} from "@/shared/_schemas/route/SlugRouteParamSchema.ts";
 import {MyReservationPageContent} from "@/views/client/users/my-reservation-page/MyReservationPageContent.tsx";
-import {useFetchReservationBySlug} from "@/domains/reservations/_feat/crud-hooks";
+import {useFetchReservationBySlugForCurrentUser} from "@/domains/reservations/_feat/fetch-current-user-reservations";
 import {QueryDataLoader} from "@/views/shared/_feat";
 import {PopulatedReservation, PopulatedReservationSchema} from "@/domains/reservations/_schema/model";
 import {ReactElement} from "react";
@@ -19,7 +19,7 @@ export function MyReservationPage(): ReactElement {
 
     const {slug} = useLoaderData<SlugRouteParamObject>();
 
-    const query = useFetchReservationBySlug({
+    const query = useFetchReservationBySlugForCurrentUser({
         slug,
         config: {populate: true, virtuals: true},
         schema: PopulatedReservationSchema,

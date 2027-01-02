@@ -18,6 +18,7 @@ import {
 import {useLoggedNavigate} from "@/shared/_feat/navigation/useLoggedNavigate.ts";
 import {PopulatedReservation} from "@/domains/reservations/_schema/model";
 import {useJoinReservationRoom} from "@/domains/reservations";
+import {CurrentUserReservationQueryKeys} from "@/domains/reservations/_feat/fetch-current-user-reservations";
 import {ReactElement, useEffect} from "react";
 
 /** Props for the MyReservationPageContent component. */
@@ -34,7 +35,10 @@ export function MyReservationPageContent(
 ): ReactElement {
     const navigate = useLoggedNavigate();
 
-    useJoinReservationRoom({reservationId: reservation._id});
+    useJoinReservationRoom({
+        reservationId: reservation._id,
+        additionalInvalidateKeys: [CurrentUserReservationQueryKeys.slug({slug: reservation.slug})],
+    });
 
     useEffect(() => {
         setTitle(reservation.uniqueCode);
