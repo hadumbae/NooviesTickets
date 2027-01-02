@@ -23,6 +23,7 @@ import {ShowingPopulationPipelines} from "@/domains/showings/_feat/query-populat
 import {ShowingSeatMapVirtualPipelines} from "@/domains/showings/_feat/query-population/ShowingSeatMapVirtualPipelines";
 import {buildShowingDerivedFields} from "@/domains/showings/_feat/crud/buildShowingDerivedFields";
 import {validateNoScreenOverlap} from "@/domains/showings/_feat/schedule-guards/validateNoScreenOverlap";
+import {validateShowingTimesInFuture} from "@/domains/showings/_feat/schedule-guards/validateShowingTimesInFuture";
 import {destroy, find, findById, findBySlug, paginated, softDelete,} from "@/shared/_feat/generic-crud/path-handlers";
 import {createShowingHandler, updateShowingHandler} from "@/domains/showings/_feat/crud/showingRouteHandlers";
 
@@ -48,10 +49,16 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
         handler: paginated
     },
     {
-        /** Creation of a new showtime entry, with its seat maps and queue jobs. */
+        /** Creation of a new showtime entry, with its seat maps and queue jobs. Its times must be in the future. */
         path: `/item`,
         method: "post",
-        middleware: [isAuth, isAdmin, validateZodSchema(ShowingInputSchema), validateNoScreenOverlap],
+        middleware: [
+            isAuth,
+            isAdmin,
+            validateZodSchema(ShowingInputSchema),
+            validateShowingTimesInFuture,
+            validateNoScreenOverlap,
+        ],
         handler: createShowingHandler
     },
     {
@@ -69,7 +76,7 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
         handler: findBySlug
     },
     {
-        /** Update of showtime details (e.g., price updates or time shifts); resyncs its queue jobs. Status is not editable here. */
+        /** Update of showtime details (e.g., price updates or time shifts); resyncs its queue jobs. Status is not editable here, and changed times must be in the future. */
         path: `/item/:_id`,
         method: "patch",
         middleware: [
@@ -77,6 +84,7 @@ const routes: CRUDRoute<ShowingSchemaFields>[] = [
             isAdmin,
             validateRequestConfig({schema: IDRouteConfigSchema}),
             validateZodSchema(ShowingInputSchema),
+            validateShowingTimesInFuture,
             validateNoScreenOverlap,
         ],
         handler: updateShowingHandler
